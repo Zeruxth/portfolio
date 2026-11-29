@@ -163,6 +163,7 @@
 
   /* editing a lead: the same blocks, the head's Edit link, and the rows that end it */
   .headRow { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; }
+  .links { flex: none; display: flex; gap: 16px; }
   .field.pick { appearance: none; -webkit-appearance: none; text-overflow: ellipsis; }
   .danger { width: 100%; padding: 16px; border-top: 1px solid var(--ink); transition: background 0.2s ease, color 0.2s ease; }
   @media (hover: hover) { .danger:hover { background: var(--ink); color: var(--bg); } }
@@ -286,6 +287,33 @@ const tasks = (l) => { try { return l.tasks ? JSON.parse(l.tasks) : []; } catch 
 const answers = (l) => { try { return l.answers ? JSON.parse(l.answers) : null; } catch { return null; } };
 const show = (v) => (Array.isArray(v) ? v.join(", ") : v && typeof v === "object" ? JSON.stringify(v) : String(v ?? ""));
 const preview = (l) => l.message || Object.values(answers(l) || {}).map(show).join(" / ");
+// the lead's questionnaire as a brief an AI can work from: who, the answers in
+// the order asked, then what to do with them
+const aiPrompt = (l) => {
+  const a = answers(l) || {};
+  const head = [
+    l.name && `Name: ${l.name}`,
+    l.email && `Email: ${l.email}`,
+    `Sent: ${new Date(l.created_at).toLocaleDateString("en-GB", { dateStyle: "long" })}`,
+  ].filter(Boolean).join("\n");
+  const body = Object.entries(a).map(([k, v]) => `## ${k}\n${show(v)}`).join("\n\n");
+  return `I’m Aki, an independent brand designer. A potential client filled in my brand questionnaire. Their answers are below, word for word; some may be in Hebrew.
+
+# Client
+${head}
+${l.message ? `\n# Their message\n${l.message}\n` : ""}
+# Questionnaire answers
+${body}
+
+# What I need from you
+1. Sum up the brief in a few sentences: what they make, for whom, and what they want from me.
+2. List what is missing, vague or contradictory in their answers.
+3. Write 5–8 questions to ask on our first call.
+4. Suggest 2–3 distinct creative directions, each in a line or two, tied to their answers.
+5. Note anything about the budget, timeline or decision-making I should be careful with when quoting.
+
+Work only from what they wrote and don’t invent facts about the brand.`;
+};
 const followText = (l) => (l.follow_up_on && isOpen(l) ? `${isDue(l) ? "Due" : "Follow up"} ${fmtDate(l.follow_up_on)}` : "");
 
 async function load() {
@@ -379,7 +407,7 @@ function renderDetail() {
   el.innerHTML = `
     <button class="back ui-menu" data-close>Back</button>
     <div class="block">
-      <div class="headRow"><p class="ui-case" dir="auto">${esc(l.name || l.email)}</p><button class="link" data-edit>Edit</button></div>
+      <div class="headRow"><p class="ui-case" dir="auto">${esc(l.name || l.email)}</p><span class="links">${a ? `<button class="link" data-prompt>Copy AI prompt</button>` : ""}<button class="link" data-edit>Edit</button></span></div>
       <p class="mono-meta">${kind(l)} / ${esc(when)}${l.name && l.email ? ` / ${esc(l.email)}` : ""}</p>
     </div>
     ${l.message ? `<div class="block"><p class="mono-label">Message</p><p class="message mono-body" dir="auto">${esc(l.message)}</p></div>` : ""}
@@ -506,6 +534,14 @@ document.addEventListener("click", (e) => {
   else if (t.id === "add") { adding = !adding; if (adding) openId = null; render(); }
   else if (t.dataset.id) { adding = false; editing = null; openId = openId === t.dataset.id ? null : t.dataset.id; render(); }
   else if ("close" in t.dataset) { adding = false; editing = null; openId = null; render(); }
+  else if ("prompt" in t.dataset) {
+    const l = leads.find((x) => x.id === openId);
+    const text = aiPrompt(l);
+    navigator.clipboard.writeText(text).then(() => {
+      t.textContent = "Copied";
+      setTimeout(() => { t.textContent = "Copy AI prompt"; }, 1600);
+    }, () => prompt("Copy the prompt", text));
+  }
   else if ("edit" in t.dataset) { editing = openId; render(); }
   else if ("done" in t.dataset) { editing = null; render(); }
   else if ("delete" in t.dataset) {
