@@ -212,6 +212,26 @@ export const SMALL_PROJECTS: SmallProject[] = [
       "A postcard I made for a Hanukkah exchange between students. Pixel-style illustrations, oversized typography, and a holiday greeting that isn’t exactly traditional.",
     images: images("happy-hanukkah", [[1180, 1770]]),
   },
+  {
+    slug: "menorah",
+    title: "Menorah",
+    rows: [1],
+    open: [[1]],
+    tags: ["Poster Design", "Illustration"],
+    description:
+      "A Hanukkah poster for 2026. I built the menorah on a grid of circles and guides, then left the construction lines in.",
+    images: images("menorah", [[1080, 1350]]),
+  },
+  {
+    slug: "dragon-wing",
+    title: "Dragon Wing",
+    rows: [1],
+    open: [[1]],
+    tags: ["Poster Design", "Illustration"],
+    description:
+      "A dragon wing drawn as a single thin outline. It was made for a final project that ended up shelved, so it lives here now.",
+    images: images("dragon-wing", [[1080, 1350]]),
+  },
 ];
 
 /**
@@ -223,17 +243,19 @@ export const SMALL_PROJECTS: SmallProject[] = [
 export type BandItem = string | BandItem[];
 
 export const BANDS: BandItem[][] = [
-  [["kalpi", "haifa-plants"], ["playlists", "beyond-the-uniform"], "45-degrees"],
+  ["kalpi", "playlists", "45-degrees"],
   ["halloween-night", ["montenegro", "platypus-sparrow"], "rosh-hashana"],
-  [["korea", "haifa-flowers"], "happy-hanukkah", "lunar-eclipse"],
-  ["daisy", "magnolia", "life-is-trash"],
+  [["korea", "haifa-flowers"], "happy-hanukkah", "menorah"],
+  ["daisy", "magnolia", "lunar-eclipse"],
+  ["dragon-wing", ["haifa-plants", "beyond-the-uniform"], "life-is-trash"],
 ];
 
 /** the same, for windows wide enough to take more on each band rather than bigger tiles */
 export const WIDE_BANDS: BandItem[][] = [
-  [["kalpi", "haifa-plants"], ["playlists", "beyond-the-uniform"], "45-degrees", "happy-hanukkah"],
+  [["kalpi", "haifa-plants"], ["playlists", "beyond-the-uniform"], "happy-hanukkah"],
   ["halloween-night", ["montenegro", "platypus-sparrow"], "rosh-hashana", ["korea", "haifa-flowers"]],
-  ["daisy", "magnolia", "life-is-trash", "lunar-eclipse"],
+  ["daisy", "magnolia", "menorah", "lunar-eclipse"],
+  ["dragon-wing", "45-degrees", "life-is-trash"],
 ];
 
 /** and for windows too narrow for three across */
@@ -245,4 +267,5 @@ export const NARROW_BANDS: BandItem[][] = [
   ["korea", "life-is-trash"],
   ["montenegro", "platypus-sparrow"],
   ["lunar-eclipse", "happy-hanukkah"],
+  ["menorah", "dragon-wing"],
 ];
