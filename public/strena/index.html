@@ -41,7 +41,7 @@ nav{display:flex;gap:16px;font-size:24px}
 nav a{text-decoration:none;padding:4px 0;border-bottom:1px solid transparent}
 nav a:hover,nav a[aria-current]{border-color:var(--ink)}
 .make{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:1px;background:var(--line)}
-.make>*{background:var(--bg)}
+.make>*{background:var(--bg)}.make>.side{background:var(--dark)}.side>*{background:var(--bg)}
 @media(max-width:900px){.make{grid-template-columns:minmax(0,1fr)}}
 #card{user-select:none;-webkit-user-select:none;display:block;width:100%;height:auto}
 .side{align-content:start}
