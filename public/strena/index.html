@@ -31,6 +31,7 @@ body{margin:0;background:var(--dark);color:var(--ink);font:200 14px/1.5 var(--f)
 @media(max-width:700px){.frame{padding:12px;gap:12px}nav{font-size:16px;gap:20px}.brand{font-size:18px}.rules b{font-size:52px}}
 .sheet{scroll-margin-top:32px;display:grid;gap:1px;background:var(--line);border:1px solid var(--line)}
 .sheet>*{background:var(--bg)}
+.wait{display:none}
 body:not([data-page=make]) #make,body:not([data-page=gallery]) #gallery,body:not([data-page=research]) #research{display:none}
 a{color:inherit}
 .top{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;padding:8px;flex-wrap:wrap}
@@ -51,11 +52,11 @@ nav a:hover,nav a[aria-current]{border-color:var(--ink)}
 .r+.pm{margin:0}.ph .r{margin-inline-start:auto;color:var(--mute);text-align:end}@media(max-width:560px){.ph .opt{display:none}.opt+.pm{margin-inline-start:auto}}
 .inbox{border:1px solid var(--ink);display:grid}
 textarea{border:0;background:transparent;color:var(--ink);font:200 18px/1.4 var(--f);text-transform:uppercase;padding:8px 12px;min-height:84px;resize:none;width:100%}
-textarea:focus-visible{outline:2px solid var(--ink);outline-offset:-3px}
+textarea:focus{outline:0}
 .btns{display:flex;justify-content:flex-end}.btns button{min-height:48px;white-space:nowrap}.btns button[hidden]{display:none}@media(max-width:560px),(min-width:901px) and (max-width:1190px){.btns{display:grid;grid-template-columns:1fr 1fr}.btns button:nth-child(odd){border-left:0}}
 .duo{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);margin-bottom:16px}
 .duo label{display:block;padding:8px 12px 0;font-size:12px;color:var(--mute)}.duo label+label{border-left:1px solid var(--ink)}
-.duo input{display:block;width:100%;min-height:32px;border:0;padding:0;background:transparent;color:var(--ink);font:200 18px var(--f);text-transform:uppercase;outline:0}.duo label:focus-within{outline:2px solid var(--ink);outline-offset:-3px}
+.duo input{display:block;width:100%;min-height:32px;border:0;padding:0;background:transparent;color:var(--ink);font:200 18px var(--f);text-transform:uppercase;outline:0}
 .duo ::placeholder{color:#8a8a85;opacity:1}
 button:disabled{color:#8a8a85;cursor:default}@media(hover:hover){.btns button:not(.p):not(:disabled):hover{background:var(--ink);color:var(--bg)}}
 #say{font-size:12px;margin:8px 0 0}#say:empty{display:none}#say a{text-underline-offset:3px}#say input{display:block;width:100%;margin-top:8px;border:1px solid var(--ink);background:transparent;font:12px monospace;padding:8px;color:var(--ink)}
@@ -166,7 +167,7 @@ mark{display:table;background:var(--ink);color:var(--bg);font-weight:400;font-si
 </head>
 <body data-page="make">
 <main id="gift" hidden>
-  <header class="g-top"><a class="brand" href="#make" aria-label="Strena, back to the top"><svg viewBox="-1.5 -1.5 32.6 33.4" aria-hidden="true"><g fill="none" stroke="#121212" stroke-width="2.4"><circle cx="14.82" cy="13.46" r="13.46"/><rect x="2.16" y="21.68" width="25.32" height="4.38"/><rect x="0" y="26.05" width="29.65" height="4.38"/></g><g fill="#efefec" stroke="#efefec" stroke-width=".3"><circle cx="14.82" cy="13.46" r="13.46"/><rect x="2.16" y="21.68" width="25.32" height="4.38"/><rect x="0" y="26.05" width="29.65" height="4.38"/></g></svg>Strena</a><span id="g-no"></span></header>
+  <header class="g-top"><a class="brand" href="#make" aria-label="Strena, back to the top"><svg viewBox="0 0 30 31" aria-hidden="true"><path d="M5.62 22.5A13 13 0 1 1 24.38 22.5H27.5V26.5H29.5V30.5H.5V26.5H2.5V22.5Z" fill="none" stroke="#121212" vector-effect="non-scaling-stroke"/></svg>Strena</a><span id="g-no"></span></header>
   <div class="g-stand"><div id="g-globe"></div><p class="g-hint"><span class="tch">Tap</span><span class="mou">Click</span> the globe to shake it</p></div>
   <div id="letter"><p id="g-to"></p><p id="g-msg"></p><p id="g-from"></p></div>
   <div class="g-act"><button class="p" id="own" type="button">Make your own</button><button id="g-gal" type="button">Gallery</button></div>
@@ -174,7 +175,7 @@ mark{display:table;background:var(--ink);color:var(--bg);font-weight:400;font-si
 <div class="frame">
 <div class="sheet" id="make">
   <header class="top" id="top">
-    <a class="brand" href="#make" aria-label="Strena, back to the top"><svg viewBox="-1.5 -1.5 32.6 33.4" aria-hidden="true"><g fill="none" stroke="#121212" stroke-width="2.4"><circle cx="14.82" cy="13.46" r="13.46"/><rect x="2.16" y="21.68" width="25.32" height="4.38"/><rect x="0" y="26.05" width="29.65" height="4.38"/></g><g fill="#efefec" stroke="#efefec" stroke-width=".3"><circle cx="14.82" cy="13.46" r="13.46"/><rect x="2.16" y="21.68" width="25.32" height="4.38"/><rect x="0" y="26.05" width="29.65" height="4.38"/></g></svg>Strena</a>
+    <a class="brand" href="#make" aria-label="Strena, back to the top"><svg viewBox="0 0 30 31" aria-hidden="true"><path d="M5.62 22.5A13 13 0 1 1 24.38 22.5H27.5V26.5H29.5V30.5H.5V26.5H2.5V22.5Z" fill="none" stroke="#121212" vector-effect="non-scaling-stroke"/></svg>Strena</a>
     <nav aria-label="Sections"><a href="#make" aria-current="page">Make</a><a href="#gallery">Gallery</a><a href="#research">Research</a></nav>
   </header>
   <div class="make">
@@ -415,6 +416,7 @@ const dist=(a,b)=>HEX(a).reduce((s,v,i)=>s+Math.abs(v-HEX(b)[i]),0)/765;
 function baseCol(p){const c=[p.c,p.body,p.out,p.line].filter(x=>{const k=hsv(x);return k.v>0.2&&dist(x,"#efefec")>0.12});
   if(!c.length)return p.body;let best=c[0],bs=-1;for(const x of c){const k=hsv(x),sc=k.s*k.v+0.4*dist(x,p.c)+0.4*dist(x,"#efefec");if(sc>bs){bs=sc;best=x}}return best}
 
+function germRing(c){const rr=M*0.45;return `<circle r="${f1(rr)}" fill="none" stroke="${c}" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/>`+Array.from({length:6},(_,k)=>{const t=-Math.PI/2+k*Math.PI/3;return`<circle cx="${f1(Math.cos(t)*rr)}" cy="${f1(Math.sin(t)*rr)}" r="${f1(M*0.04)}" fill="${c}" fill-opacity=".45"/>`}).join('')}
 function compose(a,N){
   const p=palette(a);
   const rot=a.n===4?Math.PI/4:0,layers=layersOf(a).map(l=>Object.assign(l,{f:ROT(l.f,rot)}));
@@ -422,7 +424,7 @@ function compose(a,N){
   for(const l of layers)o.fields.push({g:sample(l.f,N,F*1.02),fill:l.c==="hole"?p.c:p[l.c],out:l.ol?p.out:null});
   const all=UNI(layers.map(l=>l.f));
   if(a.R)o.over+=rime(all,a.n,a.R,rot,"#111",11);
-  if(a.grp==="G"){const rr=M*0.45;o.over+=`<circle r="${f1(rr)}" fill="none" stroke="${p.body}" stroke-width="5" stroke-dasharray="2 13" stroke-linecap="round"/>`+Array.from({length:6},(_,k)=>{const t=-Math.PI/2+k*Math.PI/3;return`<circle cx="${f1(Math.cos(t)*rr)}" cy="${f1(Math.sin(t)*rr)}" r="${f1(M*0.04)}" fill="${p.body}" fill-opacity=".45"/>`}).join('')}
+  if(a.grp==="G")o.over+=germRing(p.body);
   if(a.L)o.lines=`<g fill="none" stroke="${p.line}" stroke-width="6">${MER.slice(0,a.L).join('')}</g>`;
   o.md={f:all,n:a.n,rot};o.N=N;
   return o;
@@ -431,16 +433,17 @@ function compose(a,N){
 // ---------- card ----------
 const CW=1000,CH=1420,GX=500,GY=445,RG=285,SC=RG/F;
 function wrap(t,max){const w=t.split(/\s+/),out=[""];for(const x of w){const cur=out[out.length-1];if((cur+" "+x).trim().length>max&&cur){if(out.length===3){out[2]+=" "+x;continue}out.push(x)}else out[out.length-1]=(cur+" "+x).trim()}return out}
-function baseSVG(a,p){
-  const D=2*RG,h=0.1625*D,top=GY+RG+16,cx=GX,r=(w,y,hh,c)=>`<rect x="${f1(cx-w/2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(hh)}" fill="${c}"/>`;
-  if(a.grp==="G")return r(.94*D,top,h,"#f6b0a0")+r(1.1*D,top+h,h,"#ff6b1a");
-  if(a.grp==="I")return r(.94*D,top,h,"#c9d3d0")+r(1.1*D,top+h,h,"#8a9895");
+function baseRects(a,p){
+  const D=2*RG,h=0.1625*D,top=GY+RG+16,r=(w,y,hh,c)=>({w,y,h:hh,c});
+  if(a.grp==="G")return[r(.94*D,top,h,"#f6b0a0"),r(1.1*D,top+h,h,"#ff6b1a")];
+  if(a.grp==="I")return[r(.94*D,top,h,"#c9d3d0"),r(1.1*D,top+h,h,"#8a9895")];
   const c=baseCol(p);
-  if(a.grp==="N")return r(.94*D,top,.3*h,c)+r(.94*D,top+.5*h,.3*h,c)+r(1.1*D,top+h,.3*h,c)+r(1.1*D,top+1.5*h,.3*h,c);
-  if(a.grp==="P")return r(1.1*D,top,.62*h,c)+r(1.3*D,top+.62*h,.62*h,c);
-  if(a.grp==="C"||a.grp==="S")return r(.94*D,top,.8*h,c)+r(1.06*D,top+.8*h,.8*h,c)+r(1.18*D,top+1.6*h,.8*h,c);
-  return r(.94*D,top,h,c)+r(1.1*D,top+h,h,c);
+  if(a.grp==="N")return[r(.94*D,top,.3*h,c),r(.94*D,top+.5*h,.3*h,c),r(1.1*D,top+h,.3*h,c),r(1.1*D,top+1.5*h,.3*h,c)];
+  if(a.grp==="P")return[r(1.1*D,top,.62*h,c),r(1.3*D,top+.62*h,.62*h,c)];
+  if(a.grp==="C"||a.grp==="S")return[r(.94*D,top,.8*h,c),r(1.06*D,top+.8*h,.8*h,c),r(1.18*D,top+1.6*h,.8*h,c)];
+  return[r(.94*D,top,h,c),r(1.1*D,top+h,h,c)];
 }
+const baseSVG=(a,p)=>baseRects(a,p).map(({w,y,h,c})=>`<rect x="${f1(GX-w/2)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="${c}"/>`).join('');
 const today=new Date();
 const dstr=d=>[d.getDate(),d.getMonth()+1].map(v=>String(v).padStart(2,"0")).join(".")+"."+d.getFullYear();
 // From and To: two boxes under the greeting, only on a card someone makes, never in the gallery
@@ -472,6 +475,114 @@ function cardSVG(a,o,uid,live,date,who){
   ${T(44,1376,28,"start","NO. "+a.ed)}${T(956,1376,28,"end",date)}`;
 }
 
+// ---------- morph: while someone types, one globe turns into the next instead of being redrawn ----------
+// Every form is written as an arm (along x, mirrored in y), a centre piece and a slot. Three arms per quarter
+// share one direction for ×2 and ×4 and fan out for ×8, so a change of symmetry is arms that swing, not a new drawing.
+function shapeOf(a){
+  const n=a.n,q=a.q,S=2*Math.PI/(n||1),rot=n===4?Math.PI/4:0,K={},phi=n===8?[0,Math.PI/4,Math.PI/2]:n===4?[Math.PI/4,Math.PI/4,Math.PI/4]:[0,0,0];
+  const turn=f=>rot?ROT(f,rot):f;
+  if(a.grp==="N"){const w=M*(0.05+0.016*q[0]),L=M*(0.88+0.08*q[1]),fs=[sCap(0,0,L-w,0,w)];
+    if(n<8){const d=w*(2.4+0.8*q[2]),u0=M*(0.24+0.12*q[3]);fs.push(sCap(u0,d,M*(0.64+0.1*q[1]),d,w*0.8))}
+    else{const s=M*0.3,b=M*(0.6+0.1*q[2]);fs.push(sCap(s*Math.cos(S/2),s*Math.sin(S/2),b*Math.cos(S/2),b*Math.sin(S/2),w*0.8))}
+    K.body={arm:UNI(fs)}}
+  else if(a.grp==="P"){const hw=n===8?M*(0.075+0.02*q[1]):M*(0.13+0.04*q[1]);
+    K.body={arm:U([sCirc(0,0,M*(0.32+0.08*q[0])),sBox(M*(0.48+0.06*q[2]),0,M*0.3,hw,0,hw*0.95)],M*0.09),ol:true};
+    K.hole={arm:sCirc(M*0.42,0,n===8?M*0.04:M*(0.055+0.02*q[3]))}}
+  else if(a.grp==="C"){const hw=n===8?M*(0.075+0.02*q[0]):M*(0.15+0.04*q[0]),hc=M*(0.24+0.05*q[1]);
+    K.body={arm:sBox(M*0.52,0,M*0.36,hw,0,M*0.025),cut:sBox(M*0.56,0,M*(0.16+0.08*q[2]),hw*0.18,0,hw*0.16),deep:hw*0.18+3,glob:n===8?sCirc(0,0,hc):turn(sBox(0,0,hc,hc,0,M*0.03))}}
+  else if(a.grp==="CP"){const hw=n===8?M*0.07:M*(0.11+0.03*q[0]);
+    K.body={arm:sBox(M*0.44,0,M*0.44,hw,0,hw*0.95),glob:sCirc(0,0,hw*1.6)};
+    K.plate={arm:sBox(M*0.9,0,M*0.055,n===8?M*0.16:M*(0.24+0.05*q[1]),0,M*0.05)}}
+  else if(a.grp==="S"){const hw=n===8?M*0.075:M*(0.13+0.03*q[0]),lev=a.S;
+    K.body={arm:sBox(M*0.41,0,M*0.41,hw,0,hw*0.9),glob:turn(sBox(0,0,hw*1.2,hw*1.2,0,M*0.03))};
+    if(lev>=1)K.hex={glob:turn(sPoly(6,M*0.26)),full:rot>0};
+    if(lev>=2)K.r1={arm:sBox(M*0.6,0,M*0.04,hw+M*0.09,0,M*0.035)};
+    if(lev>=4)K.r2={arm:sBox(M*0.76,0,M*0.04,hw+M*0.06,0,M*0.035)};
+    if(lev>=3){const b=M*0.045,g=M*0.055,x=M*0.98;K.tips={arm:UNI([[-1,1],[1,1]].map(([sx,sy])=>sBox(x+sx*g,sy*g,b,b,0,M*0.01)))}}}
+  else if(a.grp==="G")K.body={glob:sPoly(6,M*0.12)};
+  return{K,phi,arms:!!(K.body&&K.body.arm)}}
+const KEYS=["body","hex","plate","r1","r2","tips","hole"],KCOL={body:"body",hex:"out",plate:"out",r1:"line",r2:"line",tips:"out",hole:"c"};
+
+const s2l=v=>{v/=255;return v<=0.04045?v/12.92:Math.pow((v+0.055)/1.055,2.4)},l2s=v=>Math.round(255*cl(v<=0.0031308?v*12.92:1.055*Math.pow(Math.max(v,0),1/2.4)-0.055,0,1));
+const toLab=hx=>{const h=hx.length===4?"#"+[...hx.slice(1)].map(c=>c+c).join(""):hx,[r,g,b]=[1,3,5].map(i=>s2l(parseInt(h.substr(i,2),16)));
+  const l=Math.cbrt(.4122214708*r+.5363325363*g+.0514459929*b),m=Math.cbrt(.2119034982*r+.6806995451*g+.1073969566*b),s=Math.cbrt(.0883024619*r+.2817188376*g+.6299787005*b);
+  return[.2104542553*l+.793617785*m-.0040720468*s,1.9779984951*l-2.428592205*m+.4505937099*s,.0259040371*l+.7827717662*m-.808675766*s]};
+const toRGB=([L,a,b])=>{const l=(L+.3963377774*a+.2158037573*b)**3,m=(L-.1055613458*a-.0638541728*b)**3,s=(L-.0894841775*a-1.291485548*b)**3;
+  return`rgb(${l2s(4.0767416621*l-3.3077115913*m+.2309699292*s)},${l2s(-1.2684380046*l+2.6097574011*m-.3413193965*s)},${l2s(-.0041960863*l-.7034186147*m+1.707614701*s)})`};
+
+// a number that follows its target softly, also when the target moves again halfway
+const TAU=.15,num=v=>({v,u:v,t:v}),go=(x,k)=>{x.u+=(x.t-x.u)*k;x.v+=(x.u-x.v)*k;return Math.abs(x.t-x.v)+Math.abs(x.t-x.u)};
+const nums=a=>a.map(num),aim=(xs,a)=>xs.forEach((x,i)=>x.t=a[i]),jump=x=>{x.v=x.u=x.t},vals=xs=>xs.map(x=>x.v);
+let ST=null,moRaf=0,moLast=0;
+const dotsOf=o=>o.md&&A.R?[...o.over.matchAll(/cx="([-\d.]+)" cy="([-\d.]+)"/g)].map(m=>[+m[1],+m[2]]):[];
+const base4=(a,p)=>{const r=baseRects(a,p),cut=x=>[{...x,h:x.h/2},{...x,y:x.y+x.h/2,h:x.h/2}];return r.length===4?r:r.length===3?[r[0],r[1],...cut(r[2])]:[...cut(r[0]),...cut(r[1])]};
+function targets(a,o){const p=o.p,sh=shapeOf(a),L=[0,1,2].map(i=>i<a.L?1:0);
+  return{sh,phi:sh.phi,mer:L,hole:o.holeR,ring:a.grp==="G"?1:0,ice:a.grp==="I"?1:0,
+    col:{c:toLab(p.c),line:toLab(p.line),ol:toLab(p.out),...Object.fromEntries(KEYS.map(k=>["k_"+k,toLab(p[KCOL[k]])]))},base:base4(a,p),dots:dotsOf(o)}}
+function rest(a,o){const t=targets(a,o); // the state of a globe that is not moving
+  ST={defs:[{d:t.sh,w:num(1)}],phi:nums(t.phi),mer:nums(t.mer),hole:num(t.hole),ring:num(t.ring),ice:num(t.ice),iceD:"",
+    col:Object.fromEntries(Object.entries(t.col).map(([k,v])=>[k,nums(v)])),base:t.base.map(r=>({g:nums([r.w,r.y,r.h]),c:nums(toLab(r.c))})),
+    dots:t.dots.map(([x,y])=>({x:num(x),y:num(y),r:num(11)})),iceP:a.grp==="I"?iPts(a.h):null,on:false}}
+function aimAt(a,o){const t=targets(a,o),s=ST,has=k=>s.defs.reduce((v,e)=>v+(e.d.K[k]?e.w.v:0),0);
+  for(const k of KEYS)if(has(k)<.02)s.col["k_"+k]=nums(t.col["k_"+k]);
+  if(!s.defs.some(e=>e.d.K.body&&e.d.K.body.ol&&e.w.v>.02))s.col.ol=nums(t.col.ol);
+  if(!s.mer.some(m=>m.v>.02))s.col.line=nums(t.col.line);
+  if(!t.sh.arms)t.phi=s.phi.map(x=>x.t);else if(s.defs.reduce((v,e)=>v+(e.d.arms?e.w.v:0),0)<.03)s.phi=nums(t.phi);
+  s.defs.forEach(e=>e.w.t=0);const w=num(0);w.t=1;s.defs.push({d:t.sh,w});
+  aim(s.phi,t.phi);aim(s.mer,t.mer);s.hole.t=t.hole;s.ring.t=t.ring;s.ice.t=t.ice;for(const k in t.col)aim(s.col[k],t.col[k]);
+  s.base.forEach((b,i)=>{const r=t.base[i];aim(b.g,[r.w,r.y,r.h]);aim(b.c,toLab(r.c))});
+  // rime: every new dot leaves from the nearest old one, a dot too many melts into its neighbour
+  const old=s.dots,near=(L,x,y)=>{let b=0,m=1e9;L.forEach(([X,Y],i)=>{const d=(X-x)**2+(Y-y)**2;if(d<m){m=d;b=i}});return b},op=old.map(d=>[d.x.v,d.y.v]),used=new Set();
+  s.dots=t.dots.map(([x,y])=>{let X=x,Y=y,R=0;if(old.length){const i=near(op,x,y);X=op[i][0];Y=op[i][1];R=used.has(i)?0:old[i].r.v;used.add(i)}const d={x:num(X),y:num(Y),r:num(R)};d.x.t=x;d.y.t=y;d.r.t=11;return d})
+    .concat(old.filter((d,i)=>!used.has(i)).map(d=>{if(t.dots.length){const[x,y]=t.dots[near(t.dots,d.x.v,d.y.v)];d.x.t=x;d.y.t=y}d.r.t=0;return d}));
+  if(a.grp==="I")s.iceP=iPts(a.h);s.on=true}
+
+const MN=matchMedia("(pointer:coarse)").matches?112:150,MH=MN/2,MV=(MN+1)*(MN+1);
+function fieldOf(k,ds,phi){ // ds: [shape, share]; the forms are averaged as distance fields, along the same arm
+  const L=ds.map(([d,w])=>[d.K[k],w]).filter(e=>e[0]);if(!L.length)return null;
+  const part=n=>{const l=L.filter(e=>e[0][n]),p=l.reduce((s,e)=>s+e[1],0);return p<.02?null:{l:l.map(([o,w])=>[o[n],w/p,o]),p:Math.min(1,p)}};
+  const ar=part("arm"),gl=part("glob"),cu=part("cut");if(!ar&&!gl)return null;
+  const same=Math.abs(phi[0]-phi[1])+Math.abs(phi[1]-phi[2])<1e-3,D=(same?[phi[0]]:phi).map(f=>[Math.sin(f),Math.cos(f)]),full=gl&&gl.l.some(e=>e[2].full);
+  const S=F*1.02,h=2*S/MN,W=MN+1,v=new Float32Array(MV);let mn=1e9;
+  const G=(x,y)=>{let s=0;const z=gl.p;for(const[f,w]of gl.l)s+=w*f(x/z,y/z);return s*z};
+  for(let j=0;j<=MH;j++)for(let i=0;i<=MH;i++){const x=S-i*h,y=S-j*h;let r=1e4;
+    if(i&&j){
+      if(ar){const z=ar.p;for(const[sn,cs]of D){const u=(x*sn+y*cs)/z,t=Math.abs(x*cs-y*sn)/z;let s=0;for(const[f,w]of ar.l)s+=w*f(u,t);if(s*z<r)r=s*z}}
+      if(gl&&!full)r=Math.min(r,G(x,y));
+      if(cu&&r<20){let c=1e4;for(const[sn,cs]of D){const u=x*sn+y*cs,t=Math.abs(x*cs-y*sn);let s=0,dp=0;for(const[f,w,o]of cu.l){s+=w*f(u,t);dp+=w*o.deep}s+=(1-cu.p)*dp;if(s<c)c=s}r=-smin(-r,c,2)}}
+    const a=j*W,b=(MN-j)*W;v[a+i]=v[a+MN-i]=v[b+i]=v[b+MN-i]=r;if(r<mn)mn=r}
+  if(full)for(let j=1;j<MN;j++)for(let i=1;i<MN;i++){const g=G(-S+i*h,-S+j*h),q=j*W+i;if(g<v[q])v[q]=g;if(g<mn)mn=g}
+  return{v,N:MN,W,h,x0:-S,min:mn}}
+
+const NS="http://www.w3.org/2000/svg";
+function moAttach(){ // the drawing that moves stands in for the finished one until it has arrived
+  const g=document.createElementNS(NS,"g");g.setAttribute("class","mo");
+  g.innerHTML=`<path class="o" fill-rule="evenodd"/>`+KEYS.map(k=>`<path data-k="${k}" fill-rule="evenodd"/>`).join("")+`<path class="ic" fill="#2f3a38"/><path class="ds" fill="#111"/><g class="rg">${germRing("#ff6b1a")}</g><circle class="ho" fill="#fff"/>`;
+  q(".spin").append(g);
+  const l=document.createElementNS(NS,"g");l.setAttribute("class","mol");l.setAttribute("fill","none");l.innerHTML="<ellipse/><ellipse/><ellipse/>";q(".ln").after(l);
+  const b=document.createElementNS(NS,"g");b.setAttribute("class","mob");b.innerHTML="<rect/>".repeat(4);const br=[...card.children].filter(e=>e.tagName==="rect").slice(1);br[0].before(b);
+  for(const e of[...qa(".fd,.st,.hole,.ln"),...br]){e.classList.add("wait")}}
+const circ=(x,y,r)=>`M${f1(x-r)},${f1(y)}a${f1(r)},${f1(r)} 0 1,0 ${f1(2*r)},0a${f1(r)},${f1(r)} 0 1,0 ${f1(-2*r)},0Z`;
+function moDraw(){const s=ST,g=q(".mo");if(!g)return;const ds=s.defs.map(e=>[e.d,e.w.v]),phi=vals(s.phi),ol=ds.reduce((v,[d,w])=>v+(d.K.body&&d.K.body.ol?w:0),0);
+  KEYS.forEach(k=>{const el=g.querySelector(`[data-k=${k}]`),f=fieldOf(k,ds,phi);
+    el.setAttribute("d",f&&f.min<0?contour(f,0):"");el.setAttribute("fill",toRGB(vals(s.col["k_"+(k)])));
+    if(k==="body"){const o=g.querySelector(".o");o.setAttribute("d",f&&ol>.02&&f.min<0?contour(f,OL*ol):"");o.setAttribute("fill",toRGB(vals(s.col.ol)))}});
+  g.querySelector(".ds").setAttribute("d",s.dots.filter(d=>d.r.v>.3).map(d=>circ(d.x.v,d.y.v,d.r.v)).join(""));
+  g.querySelector(".ic").setAttribute("d",s.ice.v>.01&&s.iceP?s.iceP.map(([x,y])=>circ(x*s.ice.v,y*s.ice.v,M*.075*s.ice.v)).join(""):"");
+  const rg=g.querySelector(".rg");rg.style.opacity=s.ring.v;rg.setAttribute("transform",`scale(${(.6+.4*s.ring.v).toFixed(3)})`);g.querySelector(".ho").setAttribute("r",f1(Math.max(0,s.hole.v)));
+  q(".globe>circle").setAttribute("fill",toRGB(vals(s.col.c)));
+  const l=q(".mol");l.setAttribute("stroke",toRGB(vals(s.col.line)));[[.5,.985,0],[.985,.36,1],[.86,.985,0]].forEach(([x,y,t],i)=>{const m=cl(s.mer[i].v,0,1),e=l.children[i];e.setAttribute("rx",f1(F*x*(t?1:m)));e.setAttribute("ry",f1(F*y*(t?m:1)));e.setAttribute("stroke-width",f1(6*cl(m*4,0,1)))});
+  s.base.forEach((b,i)=>{const e=q(".mob").children[i],[w,y,h]=vals(b.g);e.setAttribute("x",f1(GX-w/2));e.setAttribute("width",f1(w));e.setAttribute("y",f1(y));e.setAttribute("height",(h+.4).toFixed(1));e.setAttribute("fill",toRGB(vals(b.c)))})}
+function moStep(dt){const s=ST;let k=1-Math.exp(-dt/TAU),m=0;const f=(x,sc=1)=>{m=Math.max(m,go(x,k)*sc)};
+  s.defs.forEach(e=>f(e.w));s.phi.forEach(x=>f(x));s.mer.forEach(x=>f(x));f(s.hole,.05);f(s.ring);f(s.ice);for(const c in s.col)s.col[c].forEach(x=>f(x));
+  s.base.forEach(b=>{b.g.forEach(x=>f(x,.01));b.c.forEach(x=>f(x))});s.dots.forEach(d=>{f(d.x,.01);f(d.y,.01);f(d.r,.05)});
+  s.defs=s.defs.filter(e=>e.w.t||e.w.v>.004||e.w.u>.004);s.dots=s.dots.filter(d=>d.r.t||d.r.v>.3);
+  return m<.012}
+function moTick(now){moRaf=0;if(!ST||!ST.on)return;const dt=cl((now-moLast)/1000,.004,.05);moLast=now;const done=moStep(dt);
+  if(done)moEnd();else{moDraw();moRaf=requestAnimationFrame(moTick)}}
+function moEnd(){cancelAnimationFrame(moRaf);moRaf=0;qa(".mo,.mol,.mob").forEach(e=>e.remove());qa(".wait").forEach(e=>e.classList.remove("wait"));q(".globe>circle").setAttribute("fill",O.p.c);rest(A,O)}
+function moRun(){moAttach();moDraw();if(!moRaf){moLast=performance.now();moRaf=requestAnimationFrame(moTick)}}
+
 let A,O,anim=null,raf=0;
 let gift=null; // a card opened from a link
 const names=()=>gift?{from:gift.from,to:gift.to}:{from:$("from").value.trim(),to:$("to").value.trim()};
@@ -479,12 +590,12 @@ const card=$("card");
 const q=s=>card.querySelector(s),qa=s=>card.querySelectorAll(s);
 function render(grow){
   A=analyze(gift?gift.t:$("t").value);O=compose(A,220);
-  const live=grow&&!RM;
+  const morph=!RM&&ST&&(grow==="morph"||(!grow&&ST.on)),live=grow&&!RM&&!morph;
   card.innerHTML=cardSVG(A,O,"m",live,gift?gift.date:dstr(today),names());
   card.setAttribute('aria-label',`Card ${A.code}: ${A.t||'empty'}`);
   shakeSetup();hookGlobe();
   if(gift)giftView();else{card.setAttribute('viewBox',`0 0 ${CW} ${CH}`);panel()}
-  if(live)growNow();else anim=null;
+  if(morph){anim=null;if(grow)aimAt(A,O);moRun()}else{cancelAnimationFrame(moRaf);moRaf=0;rest(A,O);if(live)growNow();else anim=null}
 }
 function growNow(){anim={mode:"grow",t0:performance.now()};qa('.st,.hole,.ln').forEach(e=>e.style.opacity=0);tick(performance.now())}
 // what the person who gets the link sees: the globe, and under it the greeting set as a letter
@@ -615,6 +726,7 @@ function shakeDraw(on){
   for(const p of B.parts){if(!on){p.el.removeAttribute('transform');continue}
     let k=1;while(k>0&&p.lag&&!fits(p.h,B.x+p.x*k,B.y+p.y*k))k-=0.25;
     p.el.setAttribute('transform',T(B.x+p.x*k,B.y+p.y*k))}
+  const mo=q('.mo');if(mo){if(on)mo.setAttribute('transform',T(B.x,B.y));else mo.removeAttribute('transform')}
   if(B.loose)qa('.fd').forEach(e=>e.style.visibility=on?'hidden':'');
   B.fl.forEach((p,i)=>{const c=B.g.children[i];c.setAttribute('cx',f1(p.x));c.setAttribute('cy',f1(p.y));
     c.setAttribute('r',f1(!on?0:B.loose?B.R:B.R*cl((p.off-3)/26,0,1)))})}
@@ -693,7 +805,7 @@ function gallery(){
 $("bar").onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.k;$("bar").querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));$("grid").querySelectorAll('button').forEach(c=>c.hidden=!(filt==="all"||c.dataset.f===filt))};
 $("grid").onclick=e=>{const b=e.target.closest('button');if(!b)return;$("t").value=b.dataset.t;page("make");location.hash="make";render(true)};
 
-let tm;$("t").addEventListener('input',()=>{clearTimeout(tm);say("");tm=setTimeout(()=>render(true),450)});
+let tm=0,tw=0;$("t").addEventListener('input',()=>{const n=performance.now();if(!tm)tw=n;clearTimeout(tm);say("");tm=setTimeout(()=>{tm=0;render("morph")},Math.min(220,Math.max(0,tw+700-n)))});
 for(const k of["from","to"])$(k).addEventListener('input',()=>{say("");const n=q('.who');if(n)n.remove();const d=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${whoSVG(names())}</svg>`,"image/svg+xml").documentElement.firstElementChild;if(d)card.append(document.importNode(d,true))});
 // on a phone the card can be off screen when Shake is tapped: bring the globe back first
 $("shake").onclick=()=>{askMotion();const r=$("globe").getBoundingClientRect();
