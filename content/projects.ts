@@ -159,6 +159,67 @@ const indexVid = vid("index-gallery");
 /** the gallery's site lives at public/index-gallery/, outside the app's routes */
 const INDEX_PAGE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/index-gallery/index.html`;
 
+const STRENA_SUMMARY =
+  "Strena is a snow globe you write. Type a greeting and it grows a crystal: the tone sets the temperature, the length sets the symmetry, and the letters settle on it as frost. The same words always grow the same globe. The rules come from a 1966 classification of real snowflakes. The name is Latin for a New Year’s gift.";
+
+const strenaImg = img("strena");
+const strenaVid = vid("strena");
+
+/** the card itself lives at public/strena/, outside the app's routes */
+const STRENA_PAGE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/strena/index.html`;
+
+/**
+ * Pages still being filled in: each opens at its own address, but stays off the
+ * projects list, the sitemap, llms.txt and search. Move an entry into PROJECTS
+ * to put it on the site.
+ */
+export const DRAFTS: Project[] = [
+  {
+    slug: "strena",
+    title: "Strena",
+    description: "A snow globe greeting card that grows a crystal out of whatever you write, following the rules that sort real snowflakes.",
+    disciplines: ["Generative Design", "Web Design", "Motion Design"],
+    year: "2026",
+    image: "/projects/strena/thumb.jpg",
+    study: {
+      summary: STRENA_SUMMARY,
+      link: { label: "Link to the project", href: STRENA_PAGE },
+      // photos are the final mockups (Figma 130:15212) cut to squares; the videos
+      // are the real site, recorded frame by frame
+      intro: [
+        [strenaVid("Strena, the film", "hero", WIDE)],
+        [strenaImg("Poster", "poster.jpg"), strenaImg("Scarf", "scarf.jpg")],
+      ],
+      chapters: [
+        {
+          label: "The system",
+          text: "Snowflakes are sorted by the air they fell through. Strena does the same to a sentence. Warm words grow needles, neutral ones grow plates, formal ones grow columns. Each family has its own base and eight colour palettes, and the letters pick one.",
+          rows: [
+            [strenaImg("The three families: needle, plane, column", "families.png", WIDE)],
+            [strenaVid("The globe changing as the greeting is typed", "typing"), strenaImg("T-shirt", "tee.jpg")],
+          ],
+        },
+        {
+          label: "The research",
+          text: "In 1966 Magono and Lee sorted natural snow crystals into 80 types in 8 groups, by temperature and moisture. Strena uses all 8. The research page redraws their charts and shows what was taken from nature, and what had to change so it would work on a greeting.",
+          rows: [
+            [strenaVid("Moving through the research page", "research", WIDE)],
+            [strenaImg("Research booklet", "booklet.jpg"), strenaImg("Thermometer", "thermometer.jpg")],
+          ],
+        },
+        {
+          label: "The website",
+          text: "The website is the card. The globe changes while you type, and goes out as a link, an image or an A5 print. Whoever gets it can pick up the phone and shake it, and the crystal inside moves.",
+          rows: [
+            [strenaVid("Website", "website", WIDE, { ground: "#FF6B1A" })],
+            [strenaVid("A greeting arrives on a phone", "phone", 1, { ground: "#F7AEC8" }), strenaImg("Tote bag", "tote.jpg")],
+          ],
+        },
+      ],
+    },
+  },
+];
+
 export const PROJECTS: Project[] = [
   {
     slug: "the-monster-archetype",
