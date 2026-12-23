@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useMemo, type ReactNode } from "react";
 import { usePathname, useRouter } from "next/navigation";
-import { DRAFTS, PROJECTS } from "@/content/projects";
+import { PROJECTS } from "@/content/projects";
 import { SECTIONS, formPageFor } from "./sections";
 
 export interface Tab {
@@ -22,7 +22,7 @@ export function tabsForPath(pathname: string): Tab[] {
 
   const slug = path.match(/^\/projects\/(.+)$/)?.[1];
   if (slug) {
-    const project = [...PROJECTS, ...DRAFTS].find((p) => p.slug === slug);
+    const project = PROJECTS.find((p) => p.slug === slug);
     if (!project) return [];
     return [
       ...tabsForPath("/projects"),

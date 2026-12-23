@@ -168,16 +168,11 @@ const strenaVid = vid("strena");
 /** the card itself lives at public/strena/, outside the app's routes */
 const STRENA_PAGE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/strena/index.html`;
 
-/**
- * Pages still being filled in: each opens at its own address, but stays off the
- * projects list, the sitemap, llms.txt and search. Move an entry into PROJECTS
- * to put it on the site.
- */
-export const DRAFTS: Project[] = [
+export const PROJECTS: Project[] = [
   {
     slug: "strena",
     title: "Strena",
-    description: "A snow globe greeting card that grows a crystal out of whatever you write, following the rules that sort real snowflakes.",
+    description: "An interactive Christmas greeting that transforms written messages into a digital snow globe.",
     disciplines: ["Generative Design", "Motion Design", "Web Design"],
     year: "2026",
     image: "/projects/strena/thumb.jpg",
@@ -205,9 +200,6 @@ export const DRAFTS: Project[] = [
       ],
     },
   },
-];
-
-export const PROJECTS: Project[] = [
   {
     slug: "the-monster-archetype",
     title: "The monster archetype",

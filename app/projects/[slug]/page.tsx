@@ -1,33 +1,27 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { DRAFTS, PROJECTS } from "@/content/projects";
+import { PROJECTS } from "@/content/projects";
 import CaseStudy from "@/components/CaseStudy";
 import { JsonLd, PERSON_ID, SITE_ID, SITE_URL, pageMeta } from "@/lib/meta";
-
-// drafts come last; NEXT PROJECT from the last page or a draft is the first on the list
-const PAGES = [...PROJECTS, ...DRAFTS];
 
 type Props = { params: Promise<{ slug: string }> };
 
 export function generateStaticParams() {
-  return PAGES.map((p) => ({ slug: p.slug }));
+  return PROJECTS.map((p) => ({ slug: p.slug }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = PAGES.find((p) => p.slug === slug);
+  const project = PROJECTS.find((p) => p.slug === slug);
   if (!project) return {};
-  return {
-    ...pageMeta(project.title, project.description, `/projects/${slug}/`, project.image, "article"),
-    ...(DRAFTS.includes(project) && { robots: { index: false, follow: false } }),
-  };
+  return pageMeta(project.title, project.description, `/projects/${slug}/`, project.image, "article");
 }
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const i = PAGES.findIndex((p) => p.slug === slug);
+  const i = PROJECTS.findIndex((p) => p.slug === slug);
   if (i === -1) notFound();
-  const project = PAGES[i];
+  const project = PROJECTS[i];
   const url = `${SITE_URL}/projects/${slug}/`;
   return (
     <>
@@ -50,7 +44,7 @@ export default async function ProjectPage({ params }: Props) {
           }),
         }}
       />
-      <CaseStudy project={project} next={PROJECTS[i + 1] ?? PROJECTS[0]} />
+      <CaseStudy project={project} next={PROJECTS[(i + 1) % PROJECTS.length]} />
     </>
   );
 }
