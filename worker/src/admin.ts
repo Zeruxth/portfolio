@@ -4,6 +4,8 @@
  * (HTTP Basic auth; any username).
  */
 import page from "./dashboard.html";
+import greetingsPage from "./greetings.html";
+import { handleGreetings } from "./greetings";
 
 const STATUSES = ["new", "talking", "won", "not_relevant"] as const;
 const COLS = "id, type, email, name, message, answers, status, follow_up_on, notes, tasks, source, created_at, updated_at";
@@ -71,6 +73,20 @@ export async function handleAdmin(request: Request, env: Env, url: URL): Promise
       .bind(crypto.randomUUID(), email ?? "", name, message)
       .first();
     return Response.json({ submission: row }, { status: 201, headers });
+  }
+
+  // the Strena gallery: nothing waits for approval there, so this is where one comes down
+  if (url.pathname === "/admin/greetings") {
+    return new Response(greetingsPage, { headers: { ...headers, "Content-Type": "text/html; charset=utf-8" } });
+  }
+  if (url.pathname === "/admin/api/greetings" && request.method === "GET") {
+    return handleGreetings(request, env, url, (data, status) => Response.json(data, { status, headers }), async () => "");
+  }
+  const greeting = url.pathname.match(/^\/admin\/api\/greetings\/(\d+)$/);
+  if (greeting && request.method === "DELETE") {
+    const res = await env.DB.prepare("DELETE FROM greetings WHERE id = ?").bind(Number(greeting[1])).run();
+    if (!res.meta.changes) return Response.json({ error: "not_found" }, { status: 404, headers });
+    return Response.json({ deleted: greeting[1] }, { headers });
   }
 
   const match = url.pathname.match(/^\/admin\/api\/submissions\/([0-9a-f-]{36})$/);

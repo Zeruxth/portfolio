@@ -53,7 +53,7 @@ nav a:hover,nav a[aria-current]{border-color:var(--ink)}
 .inbox{border:1px solid var(--ink);display:grid}
 textarea{border:0;background:transparent;color:var(--ink);font:200 18px/1.4 var(--f);text-transform:uppercase;padding:8px 12px;min-height:84px;resize:none;width:100%}
 textarea:focus{outline:0}
-.btns{display:flex;justify-content:flex-end}.btns button{min-height:48px;white-space:nowrap}.btns button[hidden]{display:none}@media(max-width:560px),(min-width:901px) and (max-width:1190px){.btns{display:grid;grid-template-columns:1fr 1fr}.btns button:nth-child(odd){border-left:0}}
+.btns{display:flex;justify-content:flex-end}.btns button{min-height:48px;white-space:nowrap}.btns button[hidden]{display:none}@media(max-width:640px),(min-width:901px) and (max-width:1340px){.btns{display:grid;grid-template-columns:1fr 1fr}.btns button:nth-child(odd){border-left:0}.btns #shake{grid-column:1/-1}}@media(max-width:360px){.btns button{padding:0 8px;font-size:14px}}
 .duo{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--ink);margin-bottom:16px}
 .duo label{display:block;padding:8px 12px 0;font-size:12px;color:var(--mute)}.duo label+label{border-left:1px solid var(--ink)}
 .duo input{display:block;width:100%;min-height:32px;border:0;padding:0;background:transparent;color:var(--ink);font:200 18px var(--f);text-transform:uppercase;outline:0}
@@ -108,7 +108,7 @@ button:focus-visible{outline:2px solid #ff6b1a;outline-offset:2px}
 @media(max-width:640px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .grid>div{background:var(--bg)}
 .grid svg{display:block;width:100%;height:auto}
-.grid>[hidden]{display:none}
+#more{display:block;width:100%;min-height:48px;border:0;border-top:1px solid var(--line)}#more[hidden]{display:none}@media(hover:hover){#more:hover{background:var(--ink);color:var(--bg)}}
 .q{color:var(--mute)}
 .res h1,.res h2,.res h3,.res h4,.res p,.res ul,.res ol,.res blockquote{margin:0;padding:0;list-style:none;font-weight:200}
 .rs{padding:16px 16px 32px;display:grid;gap:24px;align-content:start;font-size:13px;line-height:1.6}
@@ -186,7 +186,7 @@ mark{display:table;background:var(--ink);color:var(--bg);font-weight:400;font-si
         <div class="inbox">
           <label class="sr" for="t">Your greeting</label>
           <textarea id="t" maxlength="90" dir="auto">Missing you all, come home soon</textarea>
-          <div class="btns"><button id="pdf" type="button">Print A5</button><button id="img" type="button">Send as image</button><button id="link" type="button">Send link</button><button class="p" id="shake" type="button">Shake</button></div>
+          <div class="btns"><button id="pdf" type="button">Print A5</button><button id="img" type="button">Send as image</button><button id="link" type="button">Send link</button><button id="add" type="button">Add to gallery</button><button class="p" id="shake" type="button">Shake</button></div>
         </div>
         <p id="say" role="status"></p>
       </section>
@@ -221,6 +221,7 @@ mark{display:table;background:var(--ink);color:var(--bg);font-weight:400;font-si
 <div class="sheet gal" id="gallery">
   <div class="bar" role="group" aria-label="Filter the gallery" id="bar"></div>
   <div class="grid" id="grid"></div>
+  <button id="more" type="button" hidden>More</button>
 </div>
 
 <div class="sheet res" id="research">
@@ -791,17 +792,49 @@ function panel(){
 }
 
 // ---------- gallery ----------
+const inViewer=typeof window.claude?.use==="function";
 const PRE=["Love you mom","Missing you all, come home soon","מתגעגע אליכם, נתראה בחג, אוהב","Miss you, love you, cannot wait to hug you all at home this year","Snow","Ho ho no","See you on the other side of the year, it was a strange one","Let it snow","best regards","Thank you for this year, team","שנה טובה ומוצלחת מכל הצוות","Season's greetings from all of us at the studio"];
 const OFF=[1,1,2,2,3,4,5,6,7,8,9,10];
 const famOf=a=>a.grp==="S"?"C":a.grp==="N"||a.grp==="P"||a.grp==="C"?a.grp:"X";
-let filt="all";
+// the greetings people added, newest first. The server keeps words only; every card is drawn here
+const API=location.hostname==="localhost"?"http://localhost:8790/greetings":"https://api.akiwip.work/greetings";
+const STEP=24;let filt="all",live=[],more=false,shown=STEP,G=[],got=0;
+const has=x=>filt==="all"||famOf(x.a)===filt;
+const item=(t,d,w,id)=>({t,d,w,id,a:analyze(t)});
+function cell(x){if(x.el)return x.el;const n=x.el=document.createElement("div");n.setAttribute("role","img");n.setAttribute("aria-label",x.a.code+": "+x.t+(x.w.from?", from "+x.w.from:"")+(x.w.to?", to "+x.w.to:""));
+  n.innerHTML=`<svg viewBox="0 0 ${CW} ${CH}" aria-hidden="true">${cardSVG(x.a,compose(x.a,130),"a"+x.id,false,dstr(x.d),x.w)}</svg>`;return n}
+let ex=null;
 function gallery(){
-  const items=PRE.map((t,i)=>{const a=analyze(t),o=compose(a,130),d=new Date(today);d.setDate(d.getDate()-OFF[i]);return{a,o,t,i,d}});
-  $("grid").innerHTML=items.map(({a,o,t,i,d})=>`<div role="img" data-f="${famOf(a)}" aria-label="${esc(a.code)}: ${esc(t)}"><svg viewBox="0 0 ${CW} ${CH}" aria-hidden="true">${cardSVG(a,o,"a"+i,false,dstr(d))}</svg></div>`).join('');
-  const cnt=f=>items.filter(x=>famOf(x.a)===f).length,F0=[["all","All",items.length],["N","N · needle",cnt("N")],["P","P · plane",cnt("P")],["C","C · column",cnt("C")],["X","CP · G · I",cnt("X")]].filter(x=>x[2]);
-  $("bar").innerHTML=F0.map(([k,l,c])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k===filt}">${l}<small>${c}</small></button>`).join('');
-}
-$("bar").onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.k;$("bar").querySelectorAll('.chip').forEach(c=>c.setAttribute('aria-pressed',c===b));$("grid").querySelectorAll('[data-f]').forEach(c=>c.hidden=!(filt==="all"||c.dataset.f===filt))};
+  // while fewer than twelve people have added one, examples fill the end of the wall, dated before them
+  const d0=live.length?live.at(-1).d:today;
+  ex=ex||PRE.map((t,i)=>item(t,today,{from:"",to:""},"e"+i));
+  ex.forEach((x,i)=>{const d=new Date(d0);d.setDate(d.getDate()-OFF[i]);if(+d!==+x.d){x.d=d;x.el=null}});
+  G=[...live,...ex.slice(0,Math.max(0,12-live.length))];wall()}
+function wall(){
+  const cnt=f=>G.filter(x=>famOf(x.a)===f).length,p=more?"+":"",F0=[["all","All",G.length],["N","N · needle",cnt("N")],["P","P · plane",cnt("P")],["C","C · column",cnt("C")],["X","CP · G · I",cnt("X")]].filter(x=>x[2]||x[0]===filt);
+  $("bar").innerHTML=F0.map(([k,l,c])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k===filt}">${l}<small>${c}${p}</small></button>`).join('');
+  const L=G.filter(has);$("grid").replaceChildren(...L.slice(0,shown).map(cell));$("more").hidden=!(L.length>shown||more)}
+async function pull(older){const u=older&&live.length?"?before="+live.at(-1).id:"",r=await fetch(API+u),j=await r.json();if(!r.ok)throw 0;
+  const old=new Map(live.map(x=>[x.id,x])),L=j.greetings.map(g=>old.get(g.id)||item(g.text,new Date(g.created_at),{from:g.from,to:g.to},g.id));
+  if(older){live.push(...L);more=j.more}
+  // a refresh brings the newest page: keep what was already loaded below it, unless a whole page has gone by
+  else{const min=L.length?L.at(-1).id:0,rest=live.filter(x=>x.id<min);if(!j.more)live=L;else if(rest.length)live=[...L,...rest];else live=L;if(!rest.length||!j.more)more=j.more}
+  got=Date.now();gallery()}
+// if the server can't be reached the wall simply stays as it was
+const fresh=()=>{if(!inViewer&&document.body.dataset.page==="gallery"&&Date.now()-got>5000)pull().catch(()=>{})};
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)fresh()});
+$("more").onclick=async()=>{const b=$("more"),n=G.filter(has).length;if(b.disabled)return;
+  if(n<=shown+STEP&&more){b.disabled=true;try{await pull(true)}catch(_){}b.disabled=false}
+  shown+=STEP;wall()};
+$("bar").onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.k;shown=STEP;wall();$("bar").querySelector('[aria-pressed=true]').focus()};
+$("add").onclick=async()=>{const b=$("add"),n=names(),t=$("t").value.trim();if(b.disabled)return;if(!t){say("Write a greeting first.");$("t").focus();return}
+  b.disabled=true;say("Adding…");
+  try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t,...n})}),j=await r.json();
+    if(r.status===429)say("That is a lot of snow. Try again in ten minutes.");
+    else if(!r.ok)throw 0;
+    else{const g=j.greeting;if(!live.some(x=>x.id===g.id))live.unshift(item(g.text,new Date(g.created_at),{from:g.from,to:g.to},g.id));filt="all";shown=STEP;gallery();
+      const see=document.createElement("a");see.href="#gallery";see.textContent="See it";say("Now in the gallery, for everyone to see. ",see)}}
+  catch(_){say("Could not add it. Try again.")}b.disabled=false};
 
 let tm=0,tw=0;$("t").addEventListener('input',()=>{const n=performance.now();if(!tm)tw=n;clearTimeout(tm);say("");tm=setTimeout(()=>{tm=0;render("morph")},Math.min(220,Math.max(0,tw+700-n)))});
 for(const k of["from","to"])$(k).addEventListener('input',()=>{say("");const n=q('.who');if(n)n.remove();const d=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${whoSVG(names())}</svg>`,"image/svg+xml").documentElement.firstElementChild;if(d)card.append(document.importNode(d,true))});
@@ -811,7 +844,7 @@ $("shake").onclick=()=>{askMotion();const r=$("globe").getBoundingClientRect();
 $("own").onclick=()=>{location.hash="make"};$("g-gal").onclick=()=>{location.hash="gallery"};
 
 // ---------- send ----------
-const inViewer=typeof window.claude?.use==="function";
+
 let DL=null;if(inViewer){$("img").hidden=$("pdf").hidden=true;window.claude.use("downloads").then(d=>{DL=d;$("img").hidden=$("pdf").hidden=!d}).catch(()=>{})}
 function say(t,...more){$("say").replaceChildren(t,...more)}
 // the whole card lives in the link: greeting, names, date. Letters, digits and hyphens only
@@ -883,10 +916,10 @@ function route(first){const g=location.hash.startsWith("#g-")?dec(location.hash.
   document.body.classList.toggle("gift",!!g);$("gift").hidden=!g;$(g?"g-globe":"stick").append(card);
   if(g){scrollTo(0,0);render(false)}
   else if(first||was){render(true);}
-  if(!g)page(({"#gallery":"gallery","#research":"research"})[location.hash]||"make")}
+  if(!g)page(({"#gallery":"gallery","#research":"research"})[location.hash]||"make");fresh()}
 addEventListener("hashchange",()=>route(false));
 route(true);
-setTimeout(gallery,60);
+$("add").hidden=inViewer;setTimeout(gallery,60);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

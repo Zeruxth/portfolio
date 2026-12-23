@@ -44,3 +44,9 @@ Locally the password comes from `.dev.vars` (gitignored).
 
 Email goes through Email Routing to the verified address only, which keeps it
 on the free plan. Sending to anyone else would need Workers Paid.
+
+## Strena gallery
+
+`GET /greetings` and `POST /greetings` feed the live gallery on
+`akiwip.work/strena` (table `greetings`). Greetings appear at once, with no
+review; `https://api.akiwip.work/admin/greetings` (same password) removes one.

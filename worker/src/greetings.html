@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Strena gallery — AKI_WIP</title>
+<style>
+body{margin:0;padding:16px;font:14px/1.4 ui-monospace,monospace;background:#dedede;color:#222}
+h1{font-size:16px;font-weight:400;margin:0 0 16px}
+ul{list-style:none;margin:0;padding:0;border-top:1px solid #222}
+li{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:center;border-bottom:1px solid #222;padding:12px 0}
+p{margin:0;overflow-wrap:anywhere}small{color:#555}
+button{font:inherit;background:none;border:1px solid #222;min-height:44px;padding:0 16px;cursor:pointer}
+button:hover{background:#222;color:#dedede}
+</style>
+</head>
+<body>
+<h1 id="h">Strena gallery</h1>
+<ul id="l"></ul>
+<button id="m" hidden>More</button>
+<script>
+const $ = (id) => document.getElementById(id);
+let last = "", n = 0, rest = false;
+async function load() {
+  const r = await fetch("/admin/api/greetings?before=" + last);
+  const { greetings, more } = await r.json();
+  for (const g of greetings) {
+    const li = document.createElement("li"), d = document.createElement("div"), p = document.createElement("p"),
+      s = document.createElement("small"), b = document.createElement("button");
+    p.dir = "auto"; p.textContent = g.text;
+    s.textContent = [g.created_at.slice(0, 16).replace("T", " "), g.from && "from " + g.from, g.to && "to " + g.to].filter(Boolean).join(" · ");
+    b.textContent = "Remove";
+    b.onclick = async () => {
+      if (!confirm("Remove this greeting from the gallery?")) return;
+      const res = await fetch("/admin/api/greetings/" + g.id, { method: "DELETE" });
+      if (res.ok) { li.remove(); n--; count(); } else alert("Not removed. Try again.");
+    };
+    d.append(p, s); li.append(d, b); $("l").append(li);
+    last = g.id; n++;
+  }
+  rest = more; $("m").hidden = !more; count();
+}
+const count = () => { $("h").textContent = "Strena gallery · " + n + (rest ? "+" : ""); };
+$("m").onclick = load;
+load();
+</script>
+</body>
+</html>
