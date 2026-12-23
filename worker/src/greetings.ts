@@ -10,10 +10,12 @@
 export const PAGE = 200;
 // the same limits as the fields on the page
 const LIMITS = { text: 90, from: 24, to: 24 };
+// the cards already on the page, 001 to 012; the first one added is 013
+const EXAMPLES = 12;
 const MAX_PER_WINDOW = 10;
 const WINDOW_MINUTES = 10;
 
-interface Row { id: number; text: string; from: string; to: string; created_at: string }
+interface Row { id: number; text: string; from: string; to: string; no: number; created_at: string }
 
 type Reply = (data: unknown, status: number) => Response;
 
@@ -23,10 +25,12 @@ export async function handleGreetings(
   if (request.method === "GET") {
     const before = Number(url.searchParams.get("before")) || Number.MAX_SAFE_INTEGER;
     const { results } = await env.DB.prepare(
-      `SELECT id, text, sender AS "from", recipient AS "to", created_at
+      `SELECT id, text, sender AS "from", recipient AS "to", no, created_at
        FROM greetings WHERE id < ?1 ORDER BY id DESC LIMIT ?2`,
     ).bind(before, PAGE + 1).all<Row>();
-    return reply({ greetings: results.slice(0, PAGE), more: results.length > PAGE }, 200);
+    const page = { greetings: results.slice(0, PAGE), more: results.length > PAGE };
+    // the number the next card will get
+    return reply(url.searchParams.get("before") ? page : { ...page, next: (results[0]?.no ?? EXAMPLES) + 1 }, 200);
   }
   if (request.method !== "POST") return reply({ error: "method_not_allowed" }, 405);
 
@@ -47,7 +51,7 @@ export async function handleGreetings(
   const ipHash = ip ? await hashIp(ip) : null;
   if (ipHash) {
     const { results } = await env.DB.prepare(
-      `SELECT id, text, sender AS "from", recipient AS "to", created_at FROM greetings
+      `SELECT id, text, sender AS "from", recipient AS "to", no, created_at FROM greetings
        WHERE ip_hash = ?1 AND created_at > strftime('%Y-%m-%dT%H:%M:%fZ', 'now', ?2)`,
     ).bind(ipHash, `-${WINDOW_MINUTES} minutes`).all<Row>();
     // a second press on the same card adds nothing
@@ -57,9 +61,10 @@ export async function handleGreetings(
   }
 
   const greeting = await env.DB.prepare(
-    `INSERT INTO greetings (text, sender, recipient, ip_hash) VALUES (?1, ?2, ?3, ?4)
-     RETURNING id, text, sender AS "from", recipient AS "to", created_at`,
-  ).bind(text, from, to, ipHash).first<Row>();
+    `INSERT INTO greetings (text, sender, recipient, ip_hash, no)
+     SELECT ?1, ?2, ?3, ?4, COALESCE(MAX(no), ?5) + 1 FROM greetings
+     RETURNING id, text, sender AS "from", recipient AS "to", no, created_at`,
+  ).bind(text, from, to, ipHash, EXAMPLES).first<Row>();
   return reply({ greeting }, 201);
 }
 
