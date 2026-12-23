@@ -54,7 +54,7 @@ export type Media =
       kind: "live";
       label: string;
       ratio: number;
-      piece: "zoo-labels" | "zoo-logo" | "zoo-syrups" | "halach-illustrations" | "halach-book" | "festival-bracelets" | "riot-lockups" | "riot-logo" | "polyflora-film" | "riot-product" | "index-gallery-logo" | "index-posters";
+      piece: "zoo-labels" | "zoo-logo" | "zoo-syrups" | "halach-illustrations" | "halach-book" | "festival-bracelets" | "riot-lockups" | "riot-logo" | "polyflora-film" | "riot-product" | "index-gallery-logo" | "index-posters" | "strena-scale";
       /** where the piece sits in the tile, in % of the tile, from the Figma frame */
       frame?: Frame;
     };
@@ -159,7 +159,47 @@ const indexVid = vid("index-gallery");
 /** the gallery's site lives at public/index-gallery/, outside the app's routes */
 const INDEX_PAGE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/index-gallery/index.html`;
 
+const STRENA_SUMMARY =
+  "Strena is an interactive Christmas greeting that transforms written messages into a digital snow globe.\nEach letter contributes to the formation of a snowflake, making the message itself responsible for the snow inside the globe. Once created, the globe can be shaken, shared with others, or printed as a physical greeting card.";
+
+const strenaImg = img("strena");
+const strenaVid = vid("strena");
+
+/** the card itself lives at public/strena/, outside the app's routes */
+const STRENA_PAGE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/strena/index.html`;
+
 export const PROJECTS: Project[] = [
+  {
+    slug: "strena",
+    title: "Strena",
+    description: "An interactive Christmas greeting that transforms written messages into a digital snow globe.",
+    disciplines: ["Generative Design", "Motion Design", "Web Design"],
+    year: "2026",
+    image: "/projects/strena/thumb.jpg",
+    study: {
+      summary: STRENA_SUMMARY,
+      link: { label: "Link to the project", href: STRENA_PAGE },
+      // the page is Figma 137:16. Photos are the final mockups (130:15212) cut to
+      // squares; the videos are the real site, recorded frame by frame
+      intro: [
+        [strenaVid("Strena, the film", "hero", WIDE)],
+        [strenaVid("The globe changing as the greeting is typed", "typing"), strenaImg("T-shirt", "tee.jpg")],
+      ],
+      chapters: [
+        {
+          label: "The Research",
+          text: "In 1966, Magono and Lee classified natural snow crystals into 80 types across eight groups. The shape of each crystal is influenced by the atmospheric conditions in which it forms.\n\nStrena adapts these principles to written language. The emotional tone of a greeting determines its temperature, its length defines the symmetry, and its individual letters influence the finer details of the crystal. Warm greetings grow needles, neutral ones grow plates, and formal ones grow columns.\n\nThe same words will always generate the same snowflake.",
+          rows: [
+            [strenaVid("Website", "website", WIDE)],
+            [strenaImg("Research booklet", "booklet.jpg"), strenaImg("Poster", "poster.jpg")],
+            [strenaImg("Tote bag", "tote.jpg"), strenaImg("Scarf", "scarf.jpg")],
+            [{ kind: "live", label: "Crystals on the temperature scale, from needles to columns", ratio: 961 / 172, piece: "strena-scale" }],
+            [strenaVid("A greeting arrives on a phone", "phone"), strenaImg("Thermometer", "thermometer.jpg")],
+          ],
+        },
+      ],
+    },
+  },
   {
     slug: "the-monster-archetype",
     title: "The monster archetype",
