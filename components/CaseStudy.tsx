@@ -17,6 +17,7 @@ import RiotLockups from "./RiotLockups";
 import RiotLogo from "./RiotLogo";
 import IndexPosters from "./IndexPosters";
 import IndexGalleryLogo from "./IndexGalleryLogo";
+import StrenaScale from "./StrenaScale";
 import s from "./CaseStudy.module.css";
 
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
@@ -63,6 +64,8 @@ function Tile({ media, subject }: { media: Media; subject: string }) {
       </div>
     );
   }
+  // a strip, not a slide: it sets its own height
+  if (media.kind === "live" && media.piece === "strena-scale") return <StrenaScale label={name} />;
   if (media.kind === "live") {
     return (
       <div className={`${s.tile} ${s.liveTile}`} style={style}>

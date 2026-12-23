@@ -1,0 +1,10 @@
+.scale {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #EFEFEC;
+}
+.scale text { fill: #121212; text-transform: uppercase; }
+.temp { font-size: 20px; font-weight: 200; text-anchor: middle; }
+.name { font-size: 12px; font-weight: 300; }
+.end { text-anchor: end; }
