@@ -172,9 +172,11 @@ export const PROJECTS: Project[] = [
   {
     slug: "strena",
     title: "Strena",
-    description: "An interactive Christmas greeting that transforms written messages into a digital snow globe.",
+    // the list shows the full summary here, as one paragraph
+    description: STRENA_SUMMARY.replace("\n", " "),
     disciplines: ["Generative Design", "Motion Design", "Web Design"],
     year: "2026",
+    note: "Personal project",
     image: "/projects/strena/thumb.jpg",
     study: {
       summary: STRENA_SUMMARY,
