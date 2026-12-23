@@ -190,7 +190,7 @@ export const PROJECTS: Project[] = [
       chapters: [
         {
           label: "The Research",
-          text: "In 1966, Magono and Lee classified natural snow crystals into 80 types across eight groups. The shape of each crystal is influenced by the atmospheric conditions in which it forms.\n\nStrena adapts these principles to written language. The emotional tone of a greeting determines its temperature, its length defines the symmetry, and its individual letters influence the finer details of the crystal. Warm greetings grow needles, neutral ones grow plates, and formal ones grow columns.\n\nThe same words will always generate the same snowflake.",
+          text: "In 1966, Magono and Lee classified natural snow crystals into 80 types across eight groups. The shape of each crystal is influenced by the atmospheric conditions in which it forms.\n\nStrena adapts these principles to written language. The emotional tone of a greeting determines its temperature, its length defines the symmetry, and its individual letters set the crystal’s colours and influence its finer details. Warm greetings grow needles, neutral ones grow plates, and formal ones grow columns.\n\nThe same greeting, written the same way, will always generate the same snowflake.",
           rows: [
             [strenaVid("Website", "website", WIDE)],
             [strenaImg("Research booklet", "booklet.jpg"), strenaImg("Poster", "poster.jpg")],
