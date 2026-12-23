@@ -824,7 +824,7 @@ function wall(){
   $("bar").innerHTML=F0.map(([k,l,c])=>`<button class="chip" type="button" data-k="${k}" aria-pressed="${k===filt}">${l}<small>${c}${p}</small></button>`).join('');
   const L=G.filter(has);$("grid").replaceChildren(...L.slice(0,shown).map(cell));$("more").hidden=!(L.length>shown||more)}
 async function pull(older){const u=older&&live.length?"?before="+live.at(-1).id:"",r=await fetch(API+u),j=await r.json();if(!r.ok)throw 0;
-  const old=new Map(live.map(x=>[x.id,x])),L=j.greetings.map(g=>old.get(g.id)||item(g.text,new Date(g.created_at),{from:g.from,to:g.to},g.id,pad(g.no)));
+  const old=new Map(live.map(x=>[x.id,x])),L=j.greetings.map(g=>old.get(g.id)||item(g.text,new Date(g.created_at),{from:"",to:""},g.id,pad(g.no)));
   if(older){live.push(...L);more=j.more}
   // a refresh brings the newest page: keep what was already loaded below it, unless a whole page has gone by
   else{const min=L.length?L.at(-1).id:0,rest=live.filter(x=>x.id<min);if(!j.more)live=L;else if(rest.length)live=[...L,...rest];else live=L;if(!rest.length||!j.more)more=j.more}
@@ -837,18 +837,18 @@ $("more").onclick=async()=>{const b=$("more"),n=G.filter(has).length;if(b.disabl
   if(n<=shown+STEP&&more){b.disabled=true;try{await pull(true)}catch(_){}b.disabled=false}
   shown+=STEP;wall()};
 $("bar").onclick=e=>{const b=e.target.closest('.chip');if(!b)return;filt=b.dataset.k;shown=STEP;wall();$("bar").querySelector('[aria-pressed=true]').focus()};
-$("add").onclick=async()=>{const b=$("add"),n=names(),t=$("t").value.trim();if(b.disabled)return;if(!t){say("Write a greeting first.");$("t").focus();return}
+$("add").onclick=async()=>{const b=$("add"),t=$("t").value.trim();if(b.disabled)return;if(!t){say("Write a greeting first.");$("t").focus();return}
   b.disabled=true;say("Adding…");
-  try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t,...n})}),j=await r.json();
+  try{const r=await fetch(API,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:t})}),j=await r.json();
     if(r.status===429)say("That is a lot of snow. Try again in ten minutes.");
     else if(!r.ok)throw 0;
-    else{const g=j.greeting;if(!live.some(x=>x.id===g.id))live.unshift(item(g.text,new Date(g.created_at),{from:g.from,to:g.to},g.id,pad(g.no)));setNo(g.no);added=true;nextNo=Math.max(nextNo,g.no+1);filt="all";shown=STEP;gallery();
+    else{const g=j.greeting;if(!live.some(x=>x.id===g.id))live.unshift(item(g.text,new Date(g.created_at),{from:"",to:""},g.id,pad(g.no)));setNo(g.no);added=true;nextNo=Math.max(nextNo,g.no+1);filt="all";shown=STEP;gallery();
       const see=document.createElement("a");see.href="#gallery";see.textContent="See it";say("Now in the gallery, for everyone to see. ",see)}}
   catch(_){say("Could not add it. Try again.")}b.disabled=false};
 
 // once a card has been sent, saved or printed, the buttons turn into one question, then come back
 let noFor=null,askAt=0,askFrom=null;
-const same=()=>JSON.stringify([$("t").value.trim(),names()]);
+const same=()=>$("t").value.trim();
 function ask(from){if(inViewer||added||noFor===same()||!$("t").value.trim())return;
   askFrom=from;askAt=performance.now();$("btns").classList.add("ask");$("yes").focus({preventScroll:true})}
 function askEnd(){const b=$("btns");if(!b.classList.contains("ask"))return;const had=b.contains(document.activeElement);b.classList.remove("ask");if(had)$(askFrom).focus({preventScroll:true})}
@@ -856,7 +856,7 @@ function askEnd(){const b=$("btns");if(!b.classList.contains("ask"))return;const
 const early=()=>performance.now()-askAt<500;
 $("yes").onclick=async()=>{if(early())return;await $("add").onclick();askEnd()};
 $("no").onclick=()=>{if(early())return;noFor=same();askEnd()};
-for(const k of["t","from","to"])$(k).addEventListener("input",()=>{askEnd();if(added)setNo(nextNo)});
+for(const k of["t","from","to"])$(k).addEventListener("input",()=>{askEnd();if(added&&k==="t")setNo(nextNo)});
 let tm=0,tw=0;$("t").addEventListener('input',()=>{const n=performance.now();if(!tm)tw=n;clearTimeout(tm);say("");tm=setTimeout(()=>{tm=0;render("morph")},Math.min(220,Math.max(0,tw+700-n)))});
 for(const k of["from","to"])$(k).addEventListener('input',()=>{say("");const n=q('.who');if(n)n.remove();const d=new DOMParser().parseFromString(`<svg xmlns="http://www.w3.org/2000/svg">${whoSVG(names())}</svg>`,"image/svg+xml").documentElement.firstElementChild;if(d)card.append(document.importNode(d,true))});
 // on a phone the card can be off screen when Shake is tapped: bring the globe back first
