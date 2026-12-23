@@ -21,6 +21,9 @@ export interface SmallImage {
   h: number;
   /** a muted loop that plays instead of the image */
   video?: string;
+  /** filled in by lib/media.ts: the text from content/alt.ts, and the smaller copies */
+  alt?: string;
+  srcSet?: string;
 }
 
 export interface SmallProject {

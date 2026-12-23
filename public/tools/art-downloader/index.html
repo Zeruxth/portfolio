@@ -42,6 +42,8 @@
   .help { font-size: 13px; color: var(--dim); margin-top: 8px; line-height: 1.4; }
   .help b { font-weight: 400; color: var(--ink); }
 
+  /* three lines once Newsreader arrives, two before it at these widths; held, so nothing below jumps */
+  @media (max-width: 404px), (min-width: 861px) { #find ~ .help { min-height: 4.2em; } }
   .entry { display: flex; border-bottom: 1px solid var(--ink); }
   .entry input { flex: 1; min-width: 0; background: none; border: 0; padding: 6px 0 7px; font-size: 16px; outline: none; }
   .entry input::placeholder { color: var(--faint); }

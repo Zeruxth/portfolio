@@ -1,12 +1,16 @@
 import { Instagram, LinkedIn, Mail, Phone, Spotify } from "@/components/icons";
-import { JsonLd, PERSON_ID, PROFILES, SITE_ID, SITE_URL, pageMeta } from "@/lib/meta";
-import { BY_KEY, CONTACT_EMAIL } from "@/lib/sections";
+import { picture } from "@/lib/media";
+import { JsonLd, PROFILES, pageMeta } from "@/lib/meta";
+import { CONTACT_EMAIL } from "@/lib/sections";
+import { aboutGraph, sitePage } from "@/lib/seo";
 import s from "./page.module.css";
 
-export const metadata = pageMeta("About", BY_KEY.about.explainer!, "/about/");
+export const metadata = pageMeta(sitePage("/about/"));
 
 // files live under /public, which Pages serves below the base path
 const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+
+const ME = picture("/about/me.jpg");
 
 const ROLES = [
   {
@@ -30,7 +34,7 @@ const ROLES = [
 const ELSEWHERE = [
   { label: "LinkedIn", href: PROFILES.linkedin, Icon: LinkedIn },
   { label: "Instagram", href: PROFILES.instagram, Icon: Instagram },
-  { label: "Spotify", href: "https://open.spotify.com/user/11186282724", Icon: Spotify },
+  { label: "Spotify", href: PROFILES.spotify, Icon: Spotify },
   { label: "Phone", href: "tel:+972524477235", Icon: Phone },
   { label: "Email", href: `mailto:${CONTACT_EMAIL}`, Icon: Mail },
 ];
@@ -39,21 +43,17 @@ export default function About() {
   return (
     <div className={s.page}>
       <h1 className="sr-only">About</h1>
-      <JsonLd
-        data={{
-          "@context": "https://schema.org",
-          "@type": "ProfilePage",
-          url: `${SITE_URL}/about/`,
-          mainEntity: { "@id": PERSON_ID },
-          isPartOf: { "@id": SITE_ID },
-        }}
-      />
+      <JsonLd data={aboutGraph()} />
 
       <div className={s.top}>
         <figure className={s.me}>
           <img
             className={s.photo}
-            src={`${BASE}/about/me.jpg`}
+            src={BASE + ME.src}
+            srcSet={ME.srcSet}
+            sizes="(max-width: 1100px) 92vw, 36vw"
+            width={ME.w}
+            height={ME.h}
             alt="Aki at 13, in green headphones, working on a laptop at a desk"
           />
           <figcaption className={s.caption}>/ me, 13 years old on cinema4d</figcaption>

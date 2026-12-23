@@ -1,3 +1,5 @@
+import type { Picture } from "./projects";
+
 /**
  * The Tools page has no inner pages: every tool is a cover, a few lines and one
  * way to get it, set as a case study's project link. `action.kind` says whether it
@@ -23,6 +25,8 @@ export interface Tool {
   platform: string;
   year: string;
   image: string | null;
+  /** filled in by lib/media.ts from the image */
+  cover?: Picture & { alt: string };
   actions: ToolAction[];
 }
 

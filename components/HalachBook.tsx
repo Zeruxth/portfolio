@@ -8,7 +8,9 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 export default function HalachBook() {
   return (
     <iframe
-      src={`${BASE}/halach-alenu/index.html`}
+      // Pages serves it at its folder's address; `next dev` only at the file's
+      src={`${BASE}/halach-alenu/${process.env.NODE_ENV === "development" ? "index.html" : ""}`}
+      loading="lazy"
       title="We Are Screwed — the interactive book"
       style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: 0, display: "block", background: "#222222" }}
     />

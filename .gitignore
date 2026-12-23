@@ -1,6 +1,8 @@
 node_modules/
 .next/
 out/
+# smaller copies of the pictures and the sharing cards (scripts/media.mts)
+public/media/
 .DS_Store
 *.tsbuildinfo
 next-env.d.ts

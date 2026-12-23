@@ -3,6 +3,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { BANDS, NARROW_BANDS, WIDE_BANDS } from "@/content/small-projects";
 import type { BandItem, SmallImage, SmallProject } from "@/content/small-projects";
+import { useNearby } from "@/lib/use-nearby";
 import { Arrow } from "./icons";
 import c from "./CaseStudy.module.css";
 import p from "./ProjectList.module.css";
@@ -321,19 +322,32 @@ function Tags({ tags }: { tags: string[] }) {
 
 const src = (image: SmallImage) => `${BASE}${image.src}`;
 
-/** the project's name, and which of its images this is when it has several */
-function altFor(project: SmallProject, image: SmallImage) {
-  const { title, images } = project;
-  return images.length > 1 ? `${title}, image ${images.indexOf(image) + 1} of ${images.length}` : title;
-}
-
-/** an image or video at its own shape; given no width, it takes its share of the row */
-function Img({ image, alt, width }: { image: SmallImage; alt: string; width?: number }) {
+/**
+ * An image or video at its own shape; given no width, it takes its share of the row.
+ * `src` is always the original, which is also how the tile's image and the opened
+ * one know each other; `sizes` picks the copy that's actually loaded.
+ */
+function Img({ image, width, sizes }: { image: SmallImage; width?: number; sizes: string }) {
+  const alt = image.alt ?? "";
   const ratio = image.w / image.h;
   const style =
     width === undefined ? { aspectRatio: ratio, flexGrow: ratio * 100 } : { aspectRatio: ratio, width, flex: "none" };
   if (image.video) return <LoopVideo image={image} alt={alt} style={style} />;
-  return <img style={style} src={src(image)} alt={alt} draggable={false} decoding="async" />;
+  return (
+    <img
+      style={style}
+      // the opened one is on screen the moment it exists; a tile's waits until it's near
+      loading={width === undefined ? "lazy" : "eager"}
+      srcSet={image.srcSet}
+      sizes={sizes}
+      src={src(image)}
+      width={image.w}
+      height={image.h}
+      alt={alt}
+      draggable={false}
+      decoding="async"
+    />
+  );
 }
 
 /** a muted loop, playing only while it's near the screen, as in the case studies */
@@ -359,7 +373,8 @@ function LoopVideo({ image, alt, style }: { image: SmallImage; alt: string; styl
       src={`${BASE}${image.video}`}
       poster={src(image)}
       aria-label={alt}
-      preload="metadata"
+      // the poster stands in until useNearby() sees it coming up
+      preload="none"
       muted
       loop
       playsInline
@@ -405,16 +420,17 @@ const columnWidth = (row: SmallImage[][], column: SmallImage[], width: number) =
   return (h - GAP * (column.length - 1)) * columnRatio(column);
 };
 
-function Mosaic({ project, rows, width }: { project: SmallProject; rows: Composition; width: number }) {
+function Mosaic({ rows, width }: { rows: Composition; width: number }) {
   return (
     <div className={s.mosaic}>
       {rows.map((row, i) => (
         <div key={i} className={s.mosaicRow}>
           {row.map((column) => (
             <div key={column[0].src} className={s.mosaicColumn}>
-              {column.map((image) => (
-                <Img key={image.src} image={image} alt={altFor(project, image)} width={columnWidth(row, column, width)} />
-              ))}
+              {column.map((image) => {
+                const w = columnWidth(row, column, width);
+                return <Img key={image.src} image={image} width={w} sizes={`${Math.ceil(w)}px`} />;
+              })}
             </div>
           ))}
         </div>
@@ -536,7 +552,7 @@ function Opened({
     >
       <div className={s.flow} data-flow data-beside={shape.beside}>
         <div className={s.images} data-images style={{ width: imagesWidth }}>
-          <Mosaic project={project} rows={shape.rows} width={imagesWidth} />
+          <Mosaic rows={shape.rows} width={imagesWidth} />
         </div>
         <div className={s.openCaption}>
           <div className={s.line}>
@@ -573,6 +589,16 @@ function Opened({
 
 const MOVE = { duration: 720, easing: "cubic-bezier(0.65, 0, 0.35, 1)" };
 
+/** the opened view's bigger copies show the tile's, already here, until they load; they're all new, so each will */
+function bridge(card: HTMLElement) {
+  card.querySelectorAll<HTMLImageElement>("[data-opened] img").forEach((img) => {
+    const tile = card.querySelector<HTMLImageElement>(`[data-face] img[src="${CSS.escape(img.getAttribute("src")!)}"]`);
+    if (!tile?.complete || !tile.currentSrc) return;
+    img.style.background = `url("${tile.currentSrc}") center / 100% 100%`;
+    img.addEventListener("load", () => (img.style.background = ""), { once: true });
+  });
+}
+
 type Seen = { card: Rect; images: Map<string, Rect> };
 type Before = { cards: Map<string, Seen>; scroll: number; ghost: HTMLElement | null; ghostOf: string | null };
 
@@ -603,6 +629,7 @@ export default function SmallGrid({ projects }: { projects: SmallProject[] }) {
 
   const scroller = useRef<HTMLDivElement>(null);
   const grid = useRef<HTMLDivElement>(null);
+  useNearby(scroller);
   const before = useRef<Before | null>(null);
   const settling = useRef({ key: "", tries: 0 });
 
@@ -769,6 +796,7 @@ export default function SmallGrid({ projects }: { projects: SmallProject[] }) {
     });
 
     const openCell = flow?.closest<HTMLElement>("[data-cell]");
+    if (openCell) bridge(openCell.firstElementChild as HTMLElement);
     if (openCell && anchor?.slug !== prev.ghostOf) {
       // only scrolls if the opened tile doesn't fit where it is
       const view = box.getBoundingClientRect();
@@ -903,6 +931,14 @@ export default function SmallGrid({ projects }: { projects: SmallProject[] }) {
             const r = rects[project.slug];
             const rows = rowsOf(project);
             const more = project.images.length - rows.flat().length;
+            // a tile that has made room for an opened one keeps the copies it has, unless it
+            // grew. The opened one's own is out of sight and lends its copies (bridge)
+            const at = closed[project.slug].w;
+            const tile = (isOpen ? at : Math.max(r.w, at)) - PAD * 2 - 1;
+            const sizesIn = (row: SmallImage[], image: SmallImage) =>
+              width === null
+                ? `(max-width: 1100px) ${project.images.length === 1 ? 92 : 45}vw, 26vw`
+                : `${Math.ceil(((tile - GAP * (row.length - 1)) * (image.w / image.h)) / ratioOf(row))}px`;
             return (
               <div
                 key={project.slug}
@@ -935,7 +971,7 @@ export default function SmallGrid({ projects }: { projects: SmallProject[] }) {
                       {rows.map((images, r) => (
                         <span key={r} className={s.tileRow}>
                           {images.map((image) => (
-                            <Img key={image.src} image={image} alt={altFor(project, image)} />
+                            <Img key={image.src} image={image} sizes={sizesIn(images, image)} />
                           ))}
                         </span>
                       ))}
@@ -953,6 +989,13 @@ export default function SmallGrid({ projects }: { projects: SmallProject[] }) {
                       </span>
                     </span>
                   </button>
+                  {/* closed, the text is out of sight but not out of the page */}
+                  {!isOpen && (
+                    <div className="sr-only">
+                      <h2>{project.title}</h2>
+                      <p>{project.description}</p>
+                    </div>
+                  )}
                   {isOpen && shape && (
                     <Opened
                       project={project}

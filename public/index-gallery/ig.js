@@ -223,6 +223,8 @@
 
   // ---------- views ----------
 
+  // the title the page is served with; the build writes it (scripts/standalone.mts)
+  const TITLE = document.title;
   const views = {};
   document.querySelectorAll(".view").forEach((v) => (views[v.dataset.view] = v));
   let current = null;
@@ -316,7 +318,7 @@
     Object.values(views).forEach((v) => (v.hidden = v !== next));
     next.hidden = false;
     document.body.dataset.view = kind(next);
-    document.title = (next === views.home ? "" : next.getAttribute("aria-label") + " · ") + "Index Gallery · גלריה אינדקס";
+    document.title = next === views.home ? TITLE : next.getAttribute("aria-label") + " · Index Gallery · גלריה אינדקס";
     scrollTo(0, 0);
     if (document.activeElement && document.activeElement !== document.body) document.activeElement.blur();
     enter(next);
