@@ -7,6 +7,7 @@
 import { handleAdmin } from "./admin";
 import { renderLeadEmail } from "./email";
 import { arrowPng } from "./assets";
+import { handleGreetings } from "./greetings";
 
 const TYPES = ["contact", "questionnaire"] as const;
 type FormType = (typeof TYPES)[number];
@@ -40,6 +41,11 @@ export default {
     const cors = corsHeaders(request, env);
 
     if (request.method === "OPTIONS") return new Response(null, { status: 204, headers: cors });
+    if (url.pathname === "/greetings") {
+      // reading is open; adding only works from the site itself
+      if (request.method !== "GET" && !cors["Access-Control-Allow-Origin"]) return json({ error: "forbidden" }, 403, cors);
+      return handleGreetings(request, env, url, (data, status) => json(data, status, { ...cors, "Cache-Control": "no-store" }), sha256);
+    }
     if (url.pathname !== "/submit") return json({ error: "not_found" }, 404, cors);
     if (request.method !== "POST") return json({ error: "method_not_allowed" }, 405, cors);
     // a browser on another site gets no CORS headers back, and so no answer
@@ -173,7 +179,7 @@ function corsHeaders(request: Request, env: Env): Record<string, string> {
   const headers: Record<string, string> = { Vary: "Origin" };
   if (allowed.includes(origin)) {
     headers["Access-Control-Allow-Origin"] = origin;
-    headers["Access-Control-Allow-Methods"] = "POST, OPTIONS";
+    headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS";
     headers["Access-Control-Allow-Headers"] = "Content-Type";
     headers["Access-Control-Max-Age"] = "86400";
   }
