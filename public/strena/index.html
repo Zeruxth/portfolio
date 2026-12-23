@@ -744,10 +744,12 @@ function shakeDraw(on){
 
 // inputs: button, click or Enter on the globe, drag the globe, phone motion
 function hookGlobe(){const g=$("globe");if(RM)return;g.style.touchAction="pan-y";g.style.cursor="grab";
-  g.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();askMotion();g.setPointerCapture(e.pointerId);g.style.cursor="grabbing";drag={sx:e.clientX,sy:e.clientY,u:card.viewBox.baseVal.width/card.getBoundingClientRect().width,x:0,y:0,moved:false};sStart()});
+  g.addEventListener('pointerdown',e=>{if(e.button)return;e.preventDefault();g.setPointerCapture(e.pointerId);g.style.cursor="grabbing";drag={sx:e.clientX,sy:e.clientY,u:card.viewBox.baseVal.width/card.getBoundingClientRect().width,x:0,y:0,moved:false};sStart()});
   g.addEventListener('pointermove',e=>{if(!drag)return;let x=(e.clientX-drag.sx)*drag.u,y=(e.clientY-drag.sy)*drag.u;const d=Math.hypot(x,y),lim=gift&&innerWidth<701?70:150;if(d>6)drag.moved=true;if(d>lim){x*=lim/d;y*=lim/d}drag.x=x;drag.y=y});
   g.addEventListener('pointerup',()=>{const m=drag&&drag.moved;drag=null;g.style.cursor="grab";if(!m)shake();sStart()});
   g.addEventListener('pointercancel',()=>{drag=null;sStart()});
+  // iPhone allows its motion prompt only once a tap has ended, never on pointerdown
+  g.addEventListener('touchend',askMotion);g.addEventListener('click',askMotion);
   g.addEventListener('keydown',e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();shake()}})}
 let gx0=null,gy0=null;
 function onMotion(e){if(document.hidden)return;let a=e.acceleration,x,y;
@@ -757,7 +759,7 @@ function onMotion(e){if(document.hidden)return;let a=e.acceleration,x,y;
 // listen from the start (most phones just send it); iPhone needs a yes once, asked on the first tap
 let asked=false;
 async function askMotion(){if(RM||asked||typeof DeviceMotionEvent==="undefined"||typeof DeviceMotionEvent.requestPermission!=="function")return;asked=true;
-  try{if(await DeviceMotionEvent.requestPermission()==="granted"){removeEventListener('devicemotion',onMotion);addEventListener('devicemotion',onMotion)}}catch(_){}}
+  try{if(await DeviceMotionEvent.requestPermission()==="granted"){removeEventListener('devicemotion',onMotion);addEventListener('devicemotion',onMotion)}}catch(_){asked=false}} // refused before it could ask: try again on the next tap
 if(!RM)addEventListener('devicemotion',onMotion);
 
 // ---------- readout ----------
