@@ -28,7 +28,7 @@ async function load() {
     const li = document.createElement("li"), d = document.createElement("div"), p = document.createElement("p"),
       s = document.createElement("small"), b = document.createElement("button");
     p.dir = "auto"; p.textContent = g.text;
-    s.textContent = [g.created_at.slice(0, 16).replace("T", " "), g.from && "from " + g.from, g.to && "to " + g.to].filter(Boolean).join(" · ");
+    s.textContent = ["No. " + String(g.no).padStart(3, "0"), g.created_at.slice(0, 16).replace("T", " "), g.from && "from " + g.from, g.to && "to " + g.to].filter(Boolean).join(" · ");
     b.textContent = "Remove";
     b.onclick = async () => {
       if (!confirm("Remove this greeting from the gallery?")) return;
