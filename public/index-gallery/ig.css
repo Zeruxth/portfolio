@@ -219,6 +219,13 @@ p { text-box: trim-both cap alphabetic; }
   width: calc(var(--u) * 110); height: calc(var(--u) * 73);
 }
 
+/* who made it, in the corner across from the badge */
+.made-by {
+  position: absolute; z-index: 1; right: calc(var(--u) * 63.81); bottom: calc(var(--u) * 48.61);
+  font-size: 14px; line-height: 1.2; color: var(--paper); text-decoration: none;
+}
+.made-by:is(:hover, :focus-visible) { text-decoration: underline; text-underline-offset: 3px; }
+
 /* ---------- exhibition pages ---------- */
 
 .exhibition { --u: calc(var(--vw) / 1732); background: var(--paper); }

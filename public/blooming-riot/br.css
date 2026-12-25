@@ -503,6 +503,8 @@ main > section:not(.hero) { width: calc(var(--u) * 1920); margin-inline: auto; }
 .foot { --gutter: calc((100% - var(--u) * 1920) / 2); }
 .foot-name { position: absolute; left: calc(var(--gutter) + var(--u) * 32); top: calc(var(--u) * 16.67); width: calc(var(--u) * 504.893); font-size: calc(var(--u) * 80); }
 .foot-contact { position: absolute; left: calc(var(--gutter) + var(--u) * 803.56); top: calc(var(--u) * 33.33); width: calc(var(--u) * 604); font-size: calc(var(--u) * 37.333); }
+/* on the last line of the list beside it */
+.foot-by { position: absolute; left: calc(var(--gutter) + var(--u) * 803.56); top: calc(var(--u) * 217.33); font-size: calc(var(--u) * 37.333); text-transform: uppercase; }
 .foot-social { position: absolute; right: calc(var(--gutter) + var(--u) * 25.77); top: calc(var(--u) * 30.67); list-style: none; text-align: right; font-size: calc(var(--u) * 37.333); }
 /* the brand's emphasis is the oblique, so links lean on hover */
 .foot a { display: inline-block; transition: transform 0.35s var(--ease); }
@@ -605,7 +607,8 @@ main > section:not(.hero) { width: calc(var(--u) * 1920); margin-inline: auto; }
   .foot { height: auto; display: grid; gap: calc(var(--m) * 20); padding: calc(var(--m) * 20); }
   .foot > * { position: static !important; width: auto !important; }
   .foot-name { font-size: calc(var(--m) * 44); }
-  .foot-contact, .foot-social { font-size: calc(var(--m) * 18); text-align: left; }
+  .foot-contact, .foot-by, .foot-social { font-size: calc(var(--m) * 18); text-align: left; }
+  .foot-by { order: 1; }
 }
 
 /* touch screens can't hover: there everything the hovers bring in simply stands */

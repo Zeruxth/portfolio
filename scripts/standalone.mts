@@ -60,6 +60,16 @@ for (const { page, graph } of standalonePages()) {
         `${m}\n<noscript><h1>${esc(page.title)}</h1><p>${esc(page.description)}</p><p><a href="${SITE_URL}/">${NAME}</a></p></noscript>`,
     );
   }
+  // inbetween arrives already built, so its line goes in here: under the wordmark, on the opening screen only
+  if (page.path === "/tools/inbetween/") {
+    top += `<style>
+.made-by { display: none; position: fixed; z-index: 2147483001; left: 20px; top: 46px; font: 11px/1.3 "Martian Mono", ui-monospace, monospace; color: #7d5a4f; text-decoration: none; }
+.made-by:is(:hover, :focus-visible) { color: #2b1813; }
+body:has(.intro) .made-by { display: block; }
+</style>
+`;
+    rest = rest.replace("</body>", `<a class="made-by" href="${SITE_URL}/" target="_blank" rel="noopener">by ${SITE_NAME}</a>\n</body>`);
+  }
   writeFileSync(file, top + rest);
 }
 console.log(`standalone: ${standalonePages().length} pages`);

@@ -354,7 +354,13 @@
   const startAt = location.hash === "#open" ? 1 : m && +m[1] >= 1 && +m[1] <= 208 ? spreadOf(+m[1]) : 0;
   book.classList.add("loading");
   await within(Promise.all([load("cover-front.webp"), loadSpread(startAt)]), 4000);
-  if (startAt < 2) { load("endpaper-l.webp"); load("endpaper-r.webp"); }
+  // the endpapers are a megabyte that only shows once the book opens, so they let
+  // what's on screen load first: a moment, or until someone reaches for the book
+  if (startAt < 2) {
+    const endpapers = () => { load("endpaper-l.webp"); load("endpaper-r.webp"); };
+    for (const e of ["pointerover", "touchstart", "focusin"]) addEventListener(e, endpapers, { once: true, passive: true });
+    setTimeout(endpapers, 4000);
+  }
   cur = startAt;
   if (m && isSingle(+m[1])) reached = +m[1];
   layout();

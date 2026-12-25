@@ -69,6 +69,8 @@ export type Media =
       piece: "zoo-labels" | "zoo-logo" | "zoo-syrups" | "halach-illustrations" | "halach-book" | "festival-bracelets" | "riot-lockups" | "riot-logo" | "polyflora-film" | "riot-product" | "index-gallery-logo" | "index-posters" | "strena-scale";
       /** where the piece sits in the tile, in % of the tile, from the Figma frame */
       frame?: Frame;
+      /** filled in by lib/media.ts: the pictures a piece draws with, by their path under /public */
+      art?: Record<string, Picture>;
     };
 
 /** a picture and the smaller copies of it (scripts/media.mts) */
@@ -119,7 +121,7 @@ const img = (slug: string) => (label: string, file: string, ratio = 1): Media =>
 
 /** a looping video tile; `name` is looked up in /public/projects/<slug>/videos/ (.mp4 + .jpg poster) */
 const vid = (slug: string) =>
-  (label: string, name: string, ratio = 1, extra: { ground?: string; frame?: Frame; small?: string } = {}): Media => ({
+  (label: string, name: string, ratio = 1, extra: { ground?: string; frame?: Frame; src?: string; small?: string } = {}): Media => ({
     kind: "video",
     label,
     ratio,
@@ -209,7 +211,11 @@ export const PROJECTS: Project[] = [
       // the page is Figma 137:16. Photos are the final mockups (130:15212) cut to
       // squares; the videos are the real site, recorded frame by frame
       intro: [
-        [strenaVid("Strena, the film", "hero", WIDE, { small: "/projects/strena/videos/hero-small.mp4" })],
+        [strenaVid("Strena, the film", "hero", WIDE, {
+          // hero.mp4 is the 32MB master; these two are what plays
+          src: "/projects/strena/videos/hero-wide.mp4",
+          small: "/projects/strena/videos/hero-small.mp4",
+        })],
         [strenaVid("The globe changing as the greeting is typed", "typing"), strenaImg("T-shirt", "tee.jpg")],
       ],
       chapters: [

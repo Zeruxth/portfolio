@@ -103,6 +103,8 @@
   #status { margin-top: auto; padding-top: 14px; border-top: 1px solid var(--line); display: flex; gap: 8px; align-items: baseline;
             font: 11px var(--mono); color: var(--dim); }
   #status i { flex: none; width: 7px; height: 7px; border-radius: 50%; background: var(--faint); transform: translateY(-1px); }
+  .made-by { align-self: flex-start; margin-top: 10px; font: 11px var(--mono); color: var(--dim); text-decoration: none; }
+  .made-by:hover, .made-by:focus-visible { color: var(--ink); }
   #status.live i { background: var(--ok); }
   #status.lost i { background: var(--err); }
   #status.wait i { animation: blink 1s ease infinite; }
@@ -269,6 +271,7 @@
   </section>
 
   <p id="status" class="wait"><i></i><span id="status-text">Looking for the app…</span></p>
+  <a class="made-by" href="https://akiwip.work/" target="_blank" rel="noopener">by AKI_WIP</a>
 </aside>
 
 <main>

@@ -150,6 +150,8 @@
   details .inner { padding-top: 10px; }
 
   #status { font: italic 14px var(--serif); color: var(--dim); min-height: 18px; margin-top: 10px; }
+  .made-by { display: inline-block; margin-top: 14px; font: 11px var(--mono); color: var(--dim); text-decoration: none; }
+  .made-by:hover, .made-by:focus-visible { color: var(--ink); }
   #nav { display: flex; align-items: center; gap: 6px; margin-top: 6px; }
   #nav button { width: 34px; height: 28px; background: none; border: 1px solid var(--edge); border-radius: 7px; cursor: pointer; font-size: 16px; }
   #nav button:hover { border-color: var(--ink); background: var(--hover); }
@@ -252,6 +254,7 @@
     <div id="nav"><button id="prev" aria-label="previous">‹</button><div id="count" dir="ltr">—</div><button id="next" aria-label="next">›</button></div>
     <div id="status" role="status"></div>
   </section>
+  <a class="made-by" href="https://akiwip.work/" target="_blank" rel="noopener">by AKI_WIP</a>
 </aside>
 
 <script>
