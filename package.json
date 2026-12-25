@@ -4,8 +4,12 @@
   "private": true,
   "type": "module",
   "scripts": {
+    "predev": "node scripts/media.mts",
     "dev": "next dev",
+    "prebuild": "node scripts/media.mts",
     "build": "next build",
+    "postbuild": "node scripts/standalone.mts",
+    "check:seo": "node scripts/check-seo.mts",
     "start": "next start"
   },
   "dependencies": {
@@ -17,6 +21,7 @@
     "@types/node": "^26.4.1",
     "@types/react": "^19.2.18",
     "@types/react-dom": "^19.2.7",
+    "sharp": "^0.35.4",
     "typescript": "^7.0.2"
   }
 }

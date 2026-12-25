@@ -1,80 +1,34 @@
 import type { Metadata } from "next";
+import { NAME, SITE_NAME, SITE_URL, type Page } from "./seo";
 
-export const SITE_URL = "https://akiwip.work";
+export { NAME, PROFILES, ROLE, SITE_URL } from "./seo";
 
-export const NAME = "Aki Yamin";
-export const ROLE = "Visual Designer";
-
-/** profiles elsewhere; the About page links them and search engines read them as the same person */
-export const PROFILES = {
-  linkedin: "https://www.linkedin.com/in/aki-yamin-8a8333357/",
-  instagram: "https://www.instagram.com/aki_wip/",
-};
-
-/** one page's title, description, canonical address and sharing card; `image` replaces the site's card */
-export function pageMeta(
-  title: string,
-  description: string,
-  path: string,
-  image?: string,
-  type: "website" | "article" = "website",
-): Metadata {
-  const full = `${title} — ${NAME}`;
+/** one page's title, description, canonical address and sharing card; the pages come from lib/seo.ts */
+export function pageMeta(page: Page, type: "website" | "article" = "website"): Metadata {
+  const { title, description, path } = page;
+  const image = { url: page.image.src, width: 1200, height: 630, alt: page.image.alt };
   return {
-    title: full,
+    metadataBase: new URL(SITE_URL),
+    title,
     description,
+    authors: [{ name: NAME, url: `${SITE_URL}/about/` }],
+    creator: NAME,
     alternates: { canonical: path },
+    // results may show the pictures large, which is most of what there is to see here
+    robots: { index: true, follow: true, "max-image-preview": "large" },
     openGraph: {
-      title: full,
+      title,
       description,
       url: path,
-      siteName: "AKI_WIP",
+      siteName: SITE_NAME,
+      locale: "en_US",
       type,
-      ...(type === "article" && { authors: [NAME] }),
-      images: [image ?? "/opengraph-image.png"],
+      ...(type === "article" && { authors: [`${SITE_URL}/about/`] }),
+      images: [image],
     },
-    twitter: {
-      card: image ? "summary" : "summary_large_image",
-      title: full,
-      description,
-      images: [image ?? "/twitter-image.png"],
-    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
   };
 }
-
-/** stable ids, so every page's structured data points at the same person and site */
-export const PERSON_ID = `${SITE_URL}/#person`;
-export const SITE_ID = `${SITE_URL}/#website`;
-
-/** who the site is by, read by search engines and AI answers */
-export const SITE_GRAPH = {
-  "@context": "https://schema.org",
-  "@graph": [
-    {
-      "@type": "Person",
-      "@id": PERSON_ID,
-      name: NAME,
-      alternateName: "AKI_WIP",
-      jobTitle: ROLE,
-      description:
-        "Multidisciplinary visual designer based in Tel Aviv, working across print, screen, motion and objects.",
-      url: `${SITE_URL}/`,
-      address: { "@type": "PostalAddress", addressLocality: "Tel Aviv", addressCountry: "IL" },
-      worksFor: { "@type": "Organization", name: "Studio&more" },
-      alumniOf: { "@type": "CollegeOrUniversity", name: "Wizo (University of Haifa)" },
-      knowsAbout: ["Visual identity", "Branding", "Editorial design", "Illustration", "Motion design", "Web design", "Packaging"],
-      sameAs: Object.values(PROFILES),
-    },
-    {
-      "@type": "WebSite",
-      "@id": SITE_ID,
-      url: `${SITE_URL}/`,
-      name: "AKI_WIP",
-      author: { "@id": PERSON_ID },
-      inLanguage: "en",
-    },
-  ],
-};
 
 /** a JSON-LD script; `<` is escaped so no string in the data can close the tag */
 export function JsonLd({ data }: { data: object }) {

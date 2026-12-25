@@ -33,13 +33,25 @@ export interface Project {
  * correct before the final exports land.
  */
 export type Media =
-  | { kind: "image"; label: string; ratio: number; src: string | null }
+  | {
+      kind: "image";
+      label: string;
+      ratio: number;
+      src: string | null;
+      /** filled in by lib/media.ts: the text from content/alt.ts, and the smaller copies */
+      alt?: string;
+      picture?: Picture;
+    }
   | {
       kind: "video";
       label: string;
       ratio: number;
       src: string;
       poster?: string;
+      /** a lighter file for phones, where the original is far bigger than the tile */
+      small?: string;
+      /** filled in by lib/media.ts, as for an image */
+      alt?: string;
       /** fills the tile around a video that doesn't cover it; match the video's own ground */
       ground?: string;
       /**
@@ -58,6 +70,15 @@ export type Media =
       /** where the piece sits in the tile, in % of the tile, from the Figma frame */
       frame?: Frame;
     };
+
+/** a picture and the smaller copies of it (scripts/media.mts) */
+export interface Picture {
+  src: string;
+  /** missing until the script has run; the original then does the job alone */
+  srcSet?: string;
+  w?: number;
+  h?: number;
+}
 
 export interface Frame { left: number; top: number; width: number; height: number }
 
@@ -98,7 +119,7 @@ const img = (slug: string) => (label: string, file: string, ratio = 1): Media =>
 
 /** a looping video tile; `name` is looked up in /public/projects/<slug>/videos/ (.mp4 + .jpg poster) */
 const vid = (slug: string) =>
-  (label: string, name: string, ratio = 1, extra: { ground?: string; frame?: Frame } = {}): Media => ({
+  (label: string, name: string, ratio = 1, extra: { ground?: string; frame?: Frame; small?: string } = {}): Media => ({
     kind: "video",
     label,
     ratio,
@@ -106,6 +127,10 @@ const vid = (slug: string) =>
     poster: `/projects/${slug}/videos/${name}.jpg`,
     ...extra,
   });
+
+/** a page in /public. Pages serves it at its folder's address; `next dev` only at the file's */
+const ownPage = (folder: string) =>
+  `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/${folder}/${process.env.NODE_ENV === "development" ? "index.html" : ""}`;
 
 const tma = img("the-monster-archetype");
 const tmaVid = vid("the-monster-archetype");
@@ -148,7 +173,7 @@ const riotImg = img("blooming-riot");
 const riotVid = vid("blooming-riot");
 
 /** the landing page lives at public/blooming-riot/, outside the app's routes */
-const RIOT_PAGE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/blooming-riot/index.html`;
+const RIOT_PAGE = ownPage("blooming-riot");
 
 const INDEX_SUMMARY =
   "Index Gallery is a proposed visual identity for an exhibition space connected to the University of Haifa’s main library. The concept extends the library’s role of collecting, organizing, and sharing knowledge into the gallery, treating each exhibition as an entry in an ever-growing visual index.";
@@ -157,7 +182,7 @@ const indexImg = img("index-gallery");
 const indexVid = vid("index-gallery");
 
 /** the gallery's site lives at public/index-gallery/, outside the app's routes */
-const INDEX_PAGE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/index-gallery/index.html`;
+const INDEX_PAGE = ownPage("index-gallery");
 
 const STRENA_SUMMARY =
   "Strena is an interactive Christmas greeting that transforms written messages into a digital snow globe.\nEach letter contributes to the formation of a snowflake, making the message itself responsible for the snow inside the globe. Once created, the globe can be shaken, shared with others, or printed as a physical greeting card.";
@@ -166,7 +191,7 @@ const strenaImg = img("strena");
 const strenaVid = vid("strena");
 
 /** the card itself lives at public/strena/, outside the app's routes */
-const STRENA_PAGE = `${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/strena/index.html`;
+const STRENA_PAGE = ownPage("strena");
 
 export const PROJECTS: Project[] = [
   {
@@ -184,7 +209,7 @@ export const PROJECTS: Project[] = [
       // the page is Figma 137:16. Photos are the final mockups (130:15212) cut to
       // squares; the videos are the real site, recorded frame by frame
       intro: [
-        [strenaVid("Strena, the film", "hero", WIDE)],
+        [strenaVid("Strena, the film", "hero", WIDE, { small: "/projects/strena/videos/hero-small.mp4" })],
         [strenaVid("The globe changing as the greeting is typed", "typing"), strenaImg("T-shirt", "tee.jpg")],
       ],
       chapters: [

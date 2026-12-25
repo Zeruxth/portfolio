@@ -28,8 +28,8 @@
 }
 /* the shown tool reads like the menu row for the page you're on */
 .name[data-on="true"] { background: var(--ink); color: var(--bg); }
-.name:focus-visible { outline: 2px solid var(--ink); outline-offset: -4px; }
-.name[data-on="true"]:focus-visible { outline-color: var(--bg); }
+.name:has(.toggle:focus-visible) { outline: 2px solid var(--ink); outline-offset: -4px; }
+.name[data-on="true"]:has(.toggle:focus-visible) { outline-color: var(--bg); }
 
 .title {
   font-family: var(--ui);
@@ -38,6 +38,9 @@
   line-height: 1.2;
   text-transform: uppercase;
 }
+
+/* the outline goes on the whole row */
+.toggle { all: unset; }
 
 .kind {
   font-family: var(--mono);
@@ -65,7 +68,11 @@
 /* the cover runs edge to edge, a rule under it like the rows */
 .cover {
   flex: none;
+  display: block;
+  width: 100%;
+  height: auto;
   aspect-ratio: 16 / 10;
+  object-fit: cover;
   background-size: cover;
   background-position: center;
   border-bottom: 1px solid var(--ink);
@@ -128,8 +135,8 @@
   .name { cursor: var(--cur-hot); }
   .name[data-on="true"] { background: transparent; color: var(--ink); }
   .item[data-open="true"] .name { background: var(--ink); color: var(--bg); }
-  .name:focus-visible { outline-color: var(--ink); }
-  .item[data-open="true"] .name:focus-visible { outline-color: var(--bg); }
+  .name:has(.toggle:focus-visible) { outline-color: var(--ink); }
+  .item[data-open="true"] .name:has(.toggle:focus-visible) { outline-color: var(--bg); }
 
   .reveal {
     display: grid;

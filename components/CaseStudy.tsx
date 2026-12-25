@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef } from "react";
 import Link from "next/link";
 import type { Media, MediaRow, Project } from "@/content/projects";
 import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
+import { useNearby } from "@/lib/use-nearby";
 import { ArrowCell } from "./ArrowCell";
 import ZooLabels from "./ZooLabels";
 import ZooLogo from "./ZooLogo";
@@ -26,7 +27,17 @@ const BASE = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
 const overlap = (i: number) => (i === 0 ? 1 : 0);
 
 /** plays only while on screen, so a long page doesn't decode every video at once */
-function LoopVideo({ src, poster, style }: { src: string; poster?: string; style?: React.CSSProperties }) {
+function LoopVideo({
+  src,
+  small,
+  poster,
+  style,
+}: {
+  src: string;
+  small?: string;
+  poster?: string;
+  style?: React.CSSProperties;
+}) {
   const ref = useRef<HTMLVideoElement>(null);
   useEffect(() => {
     const v = ref.current;
@@ -43,19 +54,27 @@ function LoopVideo({ src, poster, style }: { src: string; poster?: string; style
       ref={ref}
       className={s.video}
       style={style}
-      src={BASE + src}
+      src={small ? undefined : BASE + src}
       poster={poster && BASE + poster}
-      preload="metadata"
+      // the poster stands in until useNearby() sees it coming up
+      preload={poster ? "none" : "metadata"}
       muted
       loop
       playsInline
-    />
+    >
+      {small && <source src={BASE + small} media="(max-width: 1100px)" type="video/mp4" />}
+      {small && <source src={BASE + src} type="video/mp4" />}
+    </video>
   );
 }
 
-function Tile({ media, subject }: { media: Media; subject: string }) {
+/** how wide a tile comes out: its share of the column beside the 478px of sidebar and gaps, or of a phone */
+const sizesFor = (across: number) =>
+  `(max-width: 1100px) ${Math.round(100 / across)}vw, calc((100vw - 478px) / ${across})`;
+
+function Tile({ media, subject, across, first }: { media: Media; subject: string; across: number; first: boolean }) {
   // "Labels" alone says nothing to image search; "Zoo distillery — Labels" does
-  const name = `${subject} — ${media.label}`;
+  const name = (media.kind !== "live" && media.alt) || `${subject} — ${media.label}`;
   const style = { aspectRatio: String(media.ratio) };
   if (media.kind !== "live" && !media.src) {
     return (
@@ -95,6 +114,7 @@ function Tile({ media, subject }: { media: Media; subject: string }) {
       >
         <LoopVideo
           src={media.src}
+          small={media.small}
           poster={media.poster}
           style={
             f && {
@@ -108,14 +128,28 @@ function Tile({ media, subject }: { media: Media; subject: string }) {
       </div>
     );
   }
-  return <img className={s.tile} style={style} src={BASE + media.src} alt={name} />;
+  return (
+    <img
+      className={s.tile}
+      style={style}
+      // the row on screen first comes first; the rest wait until they're near
+      loading={first ? "eager" : "lazy"}
+      fetchPriority={first ? "high" : undefined}
+      srcSet={media.picture?.srcSet}
+      sizes={sizesFor(across)}
+      src={BASE + media.src}
+      width={media.picture?.w}
+      height={media.picture?.h}
+      alt={name}
+    />
+  );
 }
 
-function Rows({ rows, subject }: { rows: MediaRow[]; subject: string }) {
+function Rows({ rows, subject, first = false }: { rows: MediaRow[]; subject: string; first?: boolean }) {
   return rows.map((row, i) => (
     <div key={i} className={s.row}>
       {row.map((m, k) => (
-        <Tile key={k} media={m} subject={subject} />
+        <Tile key={k} media={m} subject={subject} across={row.length} first={first && i === 0} />
       ))}
     </div>
   ));
@@ -139,9 +173,10 @@ function Rows({ rows, subject }: { rows: MediaRow[]; subject: string }) {
  * comes apart: each block goes in front of its own chapter's images (--o is
  * that reading order) and NEXT PROJECT goes after the last of them.
  */
-export default function CaseStudy({ project, next }: { project: Project; next: Project }) {
+export default function CaseStudy({ project, next }: { project: Project; next: Pick<Project, "slug"> }) {
   const study = project.study;
   const scroller = useRef<HTMLDivElement>(null);
+  useNearby(scroller);
   const side = useRef<HTMLElement>(null);
   const foot = useRef<HTMLDivElement>(null);
   const blocks = useRef<(HTMLElement | null)[]>([]);
@@ -368,7 +403,7 @@ export default function CaseStudy({ project, next }: { project: Project; next: P
 
         <div className={s.media}>
           <div className={s.chapter} style={{ "--o": 1 } as React.CSSProperties}>
-            <Rows rows={study.intro} subject={project.title} />
+            <Rows rows={study.intro} subject={project.title} first />
           </div>
           {study.chapters.map((c, i) => (
             <div

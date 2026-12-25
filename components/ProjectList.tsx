@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import type { Project } from "@/content/projects";
+import type { ProjectRow } from "@/lib/media";
 import { ArrowCell } from "./ArrowCell";
 import s from "./ProjectList.module.css";
 
@@ -17,7 +17,7 @@ const OPEN_MS = 800;
 // below this a row has no room to open (ProjectList.module.css)
 const narrow = () => window.matchMedia("(max-width: 700px)").matches;
 
-export default function ProjectList({ projects }: { projects: Project[] }) {
+export default function ProjectList({ projects }: { projects: ProjectRow[] }) {
   // the page opens with every row closed. A mouse opens the row it rests on, and
   // that row stays open until another takes over; clicking a row goes into it.
   // A tap goes straight in too. Only the keyboard opens a row first (Enter),
@@ -79,9 +79,26 @@ export default function ProjectList({ projects }: { projects: Project[] }) {
               <div>
                 <h2 className={s.title}>
                   {/* the row takes the click; this is the way in for a keyboard or a screen reader */}
-                  <button type="button" className={s.toggle} aria-expanded={isOpen}>
+                  <Link
+                    href={`/projects/${project.slug}`}
+                    className={s.toggle}
+                    aria-expanded={isOpen}
+                    prefetch={false}
+                    draggable={false}
+                    onClick={(e) => {
+                      // a new tab or window is the browser's business, not the row's
+                      if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) e.stopPropagation();
+                      else e.preventDefault();
+                    }}
+                    onKeyDown={(e) => {
+                      // space opens the row too, as it would on a button
+                      if (e.key !== " ") return;
+                      e.preventDefault();
+                      e.currentTarget.click();
+                    }}
+                  >
                     {project.title}
-                  </button>
+                  </Link>
                 </h2>
                 <div className={s.reveal} inert={!isOpen}>
                   <div className={s.revealIn}>
@@ -125,9 +142,16 @@ export default function ProjectList({ projects }: { projects: Project[] }) {
               </Link>
             )}
 
-            <div
+            <img
               className={s.cover}
-              style={{ backgroundImage: `url('${BASE}${project.image}')` }}
+              src={BASE + project.cover.src}
+              srcSet={project.cover.srcSet}
+              // the open row's size, so opening one has nothing left to load; a phone's never open
+              sizes="(max-width: 700px) 48px, 436px"
+              width={project.cover.w}
+              height={project.cover.h}
+              alt={project.alt}
+              draggable={false}
             />
           </div>
         );

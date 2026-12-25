@@ -166,7 +166,7 @@
 
 <div id="stage">
   <div id="view">
-    <div id="empty"><b data-i="empty"></b><span data-i="emptySub"></span></div>
+    <div id="empty"><b data-i="empty">Drop a PDF or images here</b><span data-i="emptySub">Spreads or single pages, both work.</span></div>
     <div id="frame" hidden>
       <canvas id="cv"></canvas>
       <i class="crop tl"></i><i class="crop tr"></i><i class="crop bl"></i><i class="crop br"></i>
@@ -174,7 +174,7 @@
     <div class="chip" id="dims" dir="ltr" hidden></div>
     <div class="chip" id="hud" hidden>
       <button id="zOut" aria-label="−">−</button><div class="z" id="zVal">100%</div><button id="zIn" aria-label="+">+</button>
-      <button id="zFit" data-i="fit"></button><button id="z100">1:1</button>
+      <button id="zFit" data-i="fit">Fit</button><button id="z100">1:1</button>
     </div>
   </div>
   <div id="strip"></div>
@@ -182,72 +182,72 @@
 
 <aside id="panel">
   <header>
-    <div><h1><span data-i="titleA"></span> <em data-i="titleB"></em></h1><p class="sub" data-i="sub"></p></div>
+    <div><h1><span data-i="titleA">Spread</span> <em data-i="titleB">Mockup</em></h1><p class="sub" data-i="sub">Book spreads on a surface, at the file's own resolution.</p></div>
     <div class="hctl"><button id="tone" class="hbtn"></button><button id="lang" class="hbtn"></button></div>
   </header>
 
   <section>
-    <h2><span class="n">01</span><span data-i="s1"></span></h2>
-    <button class="btn" id="pick" data-i="open"></button>
-    <p class="note" id="sampleNote" data-i="sampleNote"></p>
+    <h2><span class="n">01</span><span data-i="s1">Book</span></h2>
+    <button class="btn" id="pick" data-i="open">Open PDF or images</button>
+    <p class="note" id="sampleNote" data-i="sampleNote">Showing Aki Yamin's book My Life Is a Beautiful Attack as the sample. Drop your own PDF anywhere on the page.</p>
     <div id="srcGrp" style="margin-top:14px">
       <div class="field">
-        <div class="lab"><span data-i="dir"></span></div>
-        <div class="seg"><button id="dRtl" data-i="rtl"></button><button id="dLtr" data-i="ltr"></button></div>
-        <p class="help" data-i="dirHelp"></p>
+        <div class="lab"><span data-i="dir">Reading direction</span></div>
+        <div class="seg"><button id="dRtl" data-i="rtl">Right to left</button><button id="dLtr" data-i="ltr">Left to right</button></div>
+        <p class="help" data-i="dirHelp">Hebrew and Arabic books open to the left, so the pages pair up the other way.</p>
       </div>
       <div class="field">
-        <div class="lab"><span data-i="source"></span></div>
-        <div class="seg"><button id="sAuto" data-i="auto"></button><button id="sSpread" data-i="spreads"></button><button id="sSingle" data-i="singles"></button></div>
+        <div class="lab"><span data-i="source">The file holds</span></div>
+        <div class="seg"><button id="sAuto" data-i="auto">Detect</button><button id="sSpread" data-i="spreads">Spreads</button><button id="sSingle" data-i="singles">Pages</button></div>
         <p class="help" id="detNote"></p>
       </div>
-      <label class="chk"><input type="checkbox" id="trim"><span><span data-i="trim"></span><span class="help" style="display:block;margin-top:1px" data-i="trimHelp"></span></span></label>
-      <label class="chk"><input type="checkbox" id="bleedOn"><span data-i="bleed"></span></label>
-      <div class="inline"><input type="number" id="bleed" value="3" min="0" max="20" step="0.5"><span data-i="mm"></span> · <input type="number" id="dpi" value="300" min="72" max="1200"> DPI</div>
-      <p class="help" data-i="dpiHelp"></p>
+      <label class="chk"><input type="checkbox" id="trim"><span><span data-i="trim">Trim empty border</span><span class="help" style="display:block;margin-top:1px" data-i="trimHelp">For exports with a blank border around every page.</span></span></label>
+      <label class="chk"><input type="checkbox" id="bleedOn"><span data-i="bleed">Remove bleed</span></label>
+      <div class="inline"><input type="number" id="bleed" value="3" min="0" max="20" step="0.5"><span data-i="mm">mm</span> · <input type="number" id="dpi" value="300" min="72" max="1200"> DPI</div>
+      <p class="help" data-i="dpiHelp">DPI only matters for images; a PDF carries its own size.</p>
     </div>
   </section>
 
   <section>
-    <h2><span class="n">02</span><span data-i="s2"></span></h2>
+    <h2><span class="n">02</span><span data-i="s2">Look</span></h2>
     <div class="field">
-      <div class="lab"><span data-i="preset"></span></div>
-      <div class="seg" id="presets"><button data-p="flat" data-i="flat"></button><button data-p="soft" data-i="soft"></button><button data-p="deep" data-i="deep"></button></div>
+      <div class="lab"><span data-i="preset">Depth</span></div>
+      <div class="seg" id="presets"><button data-p="flat" data-i="flat">Flat</button><button data-p="soft" data-i="soft">Soft</button><button data-p="deep" data-i="deep">Deep</button></div>
     </div>
     <div class="field">
-      <div class="lab"><span data-i="view"></span></div>
-      <div class="seg"><button id="vFlat" data-i="straight"></button><button id="vAngle" data-i="angled"></button></div>
+      <div class="lab"><span data-i="view">View</span></div>
+      <div class="seg"><button id="vFlat" data-i="straight">Straight on</button><button id="vAngle" data-i="angled">Angled</button></div>
     </div>
     <div class="field">
-      <div class="lab"><span data-i="show"></span></div>
-      <div class="seg"><button id="dSpread" data-i="spreadV"></button><button id="dSingle" data-i="singleV"></button></div>
-      <label class="chk" id="coverWrap" style="margin-top:8px"><input type="checkbox" id="cover" checked><span data-i="cover"></span></label>
+      <div class="lab"><span data-i="show">Show</span></div>
+      <div class="seg"><button id="dSpread" data-i="spreadV">Spreads</button><button id="dSingle" data-i="singleV">Single pages</button></div>
+      <label class="chk" id="coverWrap" style="margin-top:8px"><input type="checkbox" id="cover" checked><span data-i="cover">First and last page on their own</span></label>
     </div>
     <div class="field">
-      <div class="lab"><span data-i="surface"></span></div>
+      <div class="lab"><span data-i="surface">Surface</span></div>
       <div class="swatches" id="bgs"></div>
     </div>
     <details>
-      <summary data-i="fine"></summary>
+      <summary data-i="fine">Fine-tune</summary>
       <div class="inner" id="sliders"></div>
     </details>
   </section>
 
   <section>
-    <h2><span class="n">03</span><span data-i="s3"></span></h2>
-    <div class="row" style="margin-bottom:6px"><button class="btn ghost" id="dl" data-i="png" disabled></button><button class="btn ghost" id="dlAll" data-i="zip" disabled></button></div>
+    <h2><span class="n">03</span><span data-i="s3">Export</span></h2>
+    <div class="row" style="margin-bottom:6px"><button class="btn ghost" id="dl" data-i="png" disabled>This spread · PNG</button><button class="btn ghost" id="dlAll" data-i="zip" disabled>All · ZIP</button></div>
     <div class="field" style="margin-top:14px">
-      <div class="lab"><span data-i="transition"></span></div>
-      <div class="seg" id="trans"><button data-t="cut" data-i="cut"></button><button data-t="fade" data-i="fade"></button><button data-t="slide" data-i="slide"></button><button data-t="turn" data-i="turn"></button></div>
+      <div class="lab"><span data-i="transition">Video transition</span></div>
+      <div class="seg" id="trans"><button data-t="cut" data-i="cut">Cut</button><button data-t="fade" data-i="fade">Fade</button><button data-t="slide" data-i="slide">Slide</button><button data-t="turn" data-i="turn">Turn</button></div>
     </div>
     <div class="field">
-      <div class="lab"><span data-i="hold"></span><output id="vH">2.0s</output></div>
+      <div class="lab"><span data-i="hold">Seconds per spread</span><output id="vH">2.0s</output></div>
       <input type="range" id="hd" min="5" max="80" value="20">
     </div>
     <div class="field">
       <div class="seg" id="res"><button data-h="720">720p</button><button data-h="1080">1080p</button><button data-h="1440">1440p</button></div>
     </div>
-    <div class="row"><button class="btn ghost" id="play" data-i="preview"></button><button class="btn" id="rec" data-i="rec" disabled></button></div>
+    <div class="row"><button class="btn ghost" id="play" data-i="preview">Preview</button><button class="btn" id="rec" data-i="rec" disabled>Export video</button></div>
     <p class="note" id="fmtNote"></p>
     <div id="nav"><button id="prev" aria-label="previous">‹</button><div id="count" dir="ltr">—</div><button id="next" aria-label="next">›</button></div>
     <div id="status" role="status"></div>
@@ -300,12 +300,14 @@ const store = { get(k) { try { return localStorage.getItem(k); } catch (e) { ret
                 set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 let lang = store.get("spread-lang") || ((navigator.language || "").startsWith("he") ? "he" : "en");
 const t = (k, v) => (T[lang][k] || k).replace(/\{(\w+)\}/g, (_, x) => v && x in v ? v[x] : "");
+// the title the page is served with; the build writes it (scripts/standalone.mts)
+const TITLE = document.title;
 function applyLang() {
   document.documentElement.lang = lang;
   document.documentElement.dir = lang === "he" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i]").forEach(el => { el.textContent = t(el.dataset.i); });
   $("#lang").textContent = lang === "he" ? "EN" : "עב"; applyTone();
-  document.title = t("title");
+  document.title = lang === "en" ? TITLE : t("title");
   buildSliders(); showFmt(); refreshText();
 }
 

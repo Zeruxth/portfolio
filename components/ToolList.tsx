@@ -27,17 +27,31 @@ function Action({ action }: { action: ToolAction }) {
 }
 
 /** The cover, the few lines and the ways to get it — beside the names, or under one on a phone. */
-function Detail({ tool, at }: { tool: Tool; at: number }) {
+function Detail({ tool, at, folded = false }: { tool: Tool; at: number; folded?: boolean }) {
+  const { cover } = tool;
   return (
     <>
-      <div
-        className={s.cover}
-        role="img"
-        aria-label={`${tool.title} cover`}
-        style={{
-          backgroundImage: tool.image ? `url('${BASE}${tool.image}')` : placeholderTile(at * 2 + 1),
-        }}
-      />
+      {cover ? (
+        <img
+          className={s.cover}
+          src={BASE + cover.src}
+          srcSet={cover.srcSet}
+          // the panel is hidden on a phone, where the smallest copy is all it should cost
+          sizes={folded ? "100vw" : "(max-width: 760px) 1px, 56vw"}
+          width={cover.w}
+          height={cover.h}
+          loading={folded ? "lazy" : "eager"}
+          alt={cover.alt}
+          draggable={false}
+        />
+      ) : (
+        <div
+          className={s.cover}
+          role="img"
+          aria-label={`${tool.title} cover`}
+          style={{ backgroundImage: placeholderTile(at * 2 + 1) }}
+        />
+      )}
       <div className={s.text}>
         <div className={s.body}>
           <p className={s.desc}>{tool.description}</p>
@@ -78,25 +92,22 @@ export default function ToolList({ tools }: { tools: Tool[] }) {
               className={s.name}
               data-on={i === at}
               style={{ animationDelay: `${i * 55}ms` }}
-              tabIndex={0}
-              role="button"
-              aria-expanded={open === i}
+              data-clickable
               onPointerEnter={() => setAt(i)}
               onFocus={() => setAt(i)}
               onClick={() => setOpen(open === i ? null : i)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter" || e.key === " ") {
-                  e.preventDefault();
-                  setOpen(open === i ? null : i);
-                }
-              }}
             >
-              <h2 className={s.title}>{t.title}</h2>
+              <h2 className={s.title}>
+                {/* the row takes the click; this is the way in for a keyboard or a screen reader */}
+                <button type="button" className={s.toggle} aria-expanded={open === i}>
+                  {t.title}
+                </button>
+              </h2>
               <span className={s.kind}>{t.kind}</span>
             </div>
             <div className={s.reveal} inert={open !== i}>
               <div className={s.revealIn}>
-                <Detail tool={t} at={i} />
+                <Detail tool={t} at={i} folded />
               </div>
             </div>
           </div>

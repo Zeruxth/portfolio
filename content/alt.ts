@@ -1,0 +1,201 @@
+/**
+ * What each picture shows, for screen readers and image search, by its path under
+ * /public. A picture with no entry falls back to "<project> — <label>", so a new
+ * one still says something; a line here says it properly.
+ */
+const under = (dir: string, texts: Record<string, string>) =>
+  Object.fromEntries(Object.entries(texts).map(([file, text]) => [`${dir}/${file}`, text]));
+
+export const ALT: Record<string, string> = {
+  "/about/me.jpg": "Aki Yamin at 13, in green headphones, working on a laptop at a desk",
+
+  ...under("/projects/strena", {
+    "thumb.jpg": "Framed Strena poster: a grid of colourful snow crystals over the line “A letter becomes a crystal”",
+    "tee.jpg": "White Strena T-shirt on brushed steel, printed with four line-drawn snow globes",
+    "booklet.jpg": "Strena research booklet open on a chart of how temperature and moisture shape snow crystals",
+    "poster.jpg": "Strena poster in a steel frame: a grid of bright snow crystals, each generated from a greeting",
+    "tote.jpg": "Canvas Strena tote bag scattered with small round crystals and the line “A letter becomes a crystal”",
+    "scarf.jpg": "Knitted Strena scarf striped in the crystals’ colours, hanging over a grey plinth",
+    "thermometer.jpg": "Round Strena desk thermometer with crystals marking the cold end of its dial",
+    "videos/hero.mp4": "Strena film: a black globe drawn in white lines with a red crystal inside",
+    "videos/typing.mp4": "Strena card whose snow globe changes shape and colour as a greeting is typed",
+    "videos/website.mp4": "Strena website: a generated snow globe on the left, the greeting being written on the right",
+    "videos/phone.mp4": "A Strena greeting arriving on a phone’s lock screen",
+  }),
+
+  ...under("/projects/the-monster-archetype", {
+    "thumb.jpg": "The Monster Archetype open on a red Rorschach-like monster that fills a whole spread",
+    "glyphs.png": "The Monster Archetype illustrations: dozens of monsters from different cultures drawn as thin white outlines on black",
+    "emotions.png": "Eight symmetrical, Rorschach-like monsters, each a different colour for a different emotion",
+    "book-cover.jpg": "The Monster Archetype book lying on paving stones, its pale cover embossed, the Hebrew title in black",
+    "spread-a.jpg": "Text spread in The Monster Archetype with a thin circle diagram above the Hebrew text",
+    "spread-b.jpg": "Chapter opening on dread in The Monster Archetype: a red mirrored monster across two pages",
+    "spread-d.jpg": "Black spread in The Monster Archetype with white illustrations of the Komainu and the Lamassu",
+    "spread-e.jpg": "Spread in The Monster Archetype setting historical ornament drawings beside the research text",
+    "spread-f.jpg": "Full-bleed engraving of an archer shooting a serpent across a spread of The Monster Archetype",
+    "social-preview.png": "The Monster Archetype wordmark in white Hebrew type, crossed by fine outlines on black",
+    "videos/rorschach.mp4": "A white Rorschach-like monster on black, changing from one shape to the next",
+    "videos/spread-c.mp4": "Turning the black pages of The Monster Archetype past the Fomorians and the Nephilim",
+    "videos/book-open.mp4": "The Monster Archetype book opening from its cover, on black",
+    "videos/website.mp4": "The Monster Archetype website, opening on a line-drawn Lamassu behind its Hebrew title",
+    "videos/screen-a.mp4": "The Rorschach-inspired test on The Monster Archetype website",
+    "videos/screen-b.mp4": "Cursors and controls drawn for The Monster Archetype website",
+  }),
+
+  ...under("/projects/my-life-is-a-beautiful-attack", {
+    "thumb.jpg": "Illustration of pink birds flying between jagged white clouds on a blue sky",
+    "sleeve.jpg": "Opened vinyl sleeve of My Life Is a Beautiful Attack: white, with small panels of thorns and flowers in sunset colours",
+    "birds.jpg": "Album illustration of pink birds flying between jagged white clouds",
+    "heart.jpg": "Album illustration of a spiked red flower, half a heart, on an orange hill",
+    "thorns.jpg": "Album illustration of a red thorny branch crossing blue hills under a red sky",
+    "night.jpg": "Album illustration of a blue star-shaped flower among thorns at night",
+    "vinyl.jpg": "Two My Life Is a Beautiful Attack records in the grass, one white, one purple, both ringed with thorny plants",
+    "sleeves.jpg": "Front and back of the My Life Is a Beautiful Attack record sleeve lying in clover",
+    "videos/booklet.mp4": "Flipping through the tall, narrow lyric booklet of My Life Is a Beautiful Attack",
+  }),
+
+  ...under("/projects/zoo-distillery", {
+    "thumb.jpg": "Zoo Distillery illustration of a cucumber branch in white and blue on acid yellow",
+    "animals.jpg": "Zoo Distillery’s animals as rough black cut-outs: a jackal, a panda, a hedgehog, a seal and two birds",
+    "labels.png": "Three Zoo Distillery spirit labels, for gin, arak and whisky, each with an animal drawn in one coloured line",
+    "tin.jpg": "Zoo Distillery arak tin with a metal key ring in the shape of the winged logo",
+    "posters.jpg": "Three Zoo Distillery posters with animals, a mango branch and a can over large Hebrew type",
+    "tote.jpg": "Canvas Zoo Distillery tote bag with a jackal drawn in one blue line",
+    "cans.jpg": "Two Zoo Distillery cocktail cans on ice, one with a bird on a cactus, one with a panda in bamboo",
+    "map.jpg": "Illustrated Zoo Distillery map with animals and botanicals in blue, yellow and red enclosures",
+    "bottles.jpg": "Three Zoo Distillery syrup bottles, hyssop, cucumber and mango, with illustrated labels",
+  }),
+
+  ...under("/projects/we-are-screwed", {
+    "thumb.jpg": "Cover of the book We Are Screwed: a collage of a fox-like animal, soldiers and archive scraps on white",
+    "photo-01.jpg": "We Are Screwed open on Villon’s Ballade des pendus, set in white on grey beside an engraving of a hanging",
+    "photo-02.jpg": "First decision in We Are Screwed: a collage of prehistoric scenes and stone tools between two choices",
+    "photo-03.jpg": "Back cover of We Are Screwed, its text on a torn grey paper shape",
+    "photo-04.jpg": "Chapter on Rome, 1632, in We Are Screwed: torn portraits, manuscripts and a hand-coloured sun",
+    "photo-05.jpg": "Front cover of We Are Screwed, a white hardback with a collage and the Hebrew title in black",
+    "photo-06.jpg": "Outcome page in We Are Screwed: two cut-out figures from Japanese prints aiming bright blue guns",
+    "photo-07.jpg": "Archive photograph of an artillery crew in We Are Screwed, some of the soldiers scribbled over in turquoise",
+    "photo-08.jpg": "Black “you died” spread in We Are Screwed with torn pictures of skulls and a red flower",
+    "endpaper.jpg": "Endpapers of We Are Screwed: a grid of black and white engravings of libraries, battles and crowds",
+    "photo-09.jpg": "Chapter on Massachusetts, 1692, in We Are Screwed: a collage of an old map, letters and coloured scraps",
+    "photo-10.jpg": "Outcome page in We Are Screwed with an engraved explosion and a green cut-out building",
+    "photo-11.jpg": "Decision spread in We Are Screwed: a collage of posters, crowds and labourers from the archive",
+    "photo-12.jpg": "Dark engraving of a trial in We Are Screwed with one figure coloured in red pencil",
+  }),
+
+  ...under("/projects/haifa-film-festival", {
+    "thumb.jpg": "Haifa International Film Festival poster: a face sharp inside the viewfinder frame and blurred outside it",
+    "posters.jpg": "Haifa International Film Festival posters, each film still in focus inside viewfinder lines and blurred around them",
+    "programmes.jpg": "Folded Haifa International Film Festival programmes in black, one opened on a map of the venues",
+    "tote.jpg": "Black Haifa International Film Festival tote bag with the name in Hebrew, Arabic and English inside a viewfinder frame",
+    "tickets.jpg": "Three Haifa International Film Festival tickets, each a film still with a gradient stub taken from its colours",
+    "t-shirt.jpg": "Black Haifa International Film Festival T-shirt with a gradient lens shape and lines leading to film titles",
+    "lanyards.jpg": "Staff, media and artist lanyards for the Haifa International Film Festival, each with its own gradient",
+    "programme.jpg": "Haifa International Film Festival daily programme unfolded: screenings in white on black, one panel with a red lens shape",
+    "invitation.jpg": "Haifa International Film Festival invitation for a screening of Dry Season, over a blurred still from the film",
+    "videos/motion-poster.mp4": "Animated Haifa International Film Festival poster: a viewfinder searching a blurred green room",
+    "videos/website.mp4": "Haifa International Film Festival website concept: blurred film stills floating around the name on black",
+  }),
+
+  ...under("/projects/in-front-of-the-sea", {
+    "thumb.jpg": "In Front of the Sea tote bag with a mosaic pattern in blue, brown and sand, on a coastal rock",
+    "towel.jpg": "White In Front of the Sea towel with a border of mosaic tiles, hanging over a chair",
+    "invitation.jpg": "In Front of the Sea welcome cards on sand, one covered in mosaic tiles, one with the guest details",
+    "tote.jpg": "In Front of the Sea tote bag covered in mosaic tiles around the logo, against a rock by the water",
+    "logo.jpg": "In Front of the Sea logo in white on worn limestone, above its Hebrew name",
+    "poster.jpg": "Dark In Front of the Sea poster with a column of four mosaic motifs, on stone and sand",
+    "instagram.jpg": "Three In Front of the Sea Instagram posts: the sea from above, the rooms and a guest’s review",
+    "videos/website.mp4": "The In Front of the Sea website on a laptop in the sand",
+    "videos/tiles.mp4": "Footage of sea, sand and Caesarea redrawn in In Front of the Sea’s mosaic tiles",
+  }),
+
+  ...under("/projects/blooming-riot", {
+    "thumb.jpg": "Polyflora poster: a crumbling square of leaf in sand with the line “Isn’t made to last”",
+    "tray.jpg": "Hands setting a tray of cups, bowls and cutlery made of translucent green Polyflora",
+    "leaf.jpg": "Close-up of green leaf veins, the texture behind Polyflora",
+    "cutlery.jpg": "Polyflora cutlery set packaging: a white and silver box with a blurred green fork and knife",
+    "videos/posters.mp4": "Three animated Polyflora posters: a leaf in sand, green samples in a lab and a cup held in two hands",
+    "videos/website.mp4": "The Polyflora landing page, “Isn’t made to last” over a moving green gradient",
+  }),
+
+  ...under("/projects/index-gallery", {
+    "thumb.jpg": "Hands pressing a blue Index Gallery poster to a wall, outlined words in Hebrew, English and Arabic",
+    "a-frame.jpg": "Orange Index Gallery A-frame sign in a university hall, lettered in Hebrew, English and Arabic",
+    "wall-poster.jpg": "Blue Index Gallery poster going up on a wall: Art, Culture, Inspiration outlined in three languages",
+    "stairs.jpg": "Tall orange Index Gallery sign in a stairwell, listing the floors of the building",
+    "brochure.jpg": "Index Gallery exhibition brochure, opened and folded, with numbered birds catalogued on grey",
+    "videos/main-comp.mp4": "Index Gallery’s animated identity: library shelves in thin outline, single books filling in blue and orange",
+    "videos/website.mp4": "The Index Gallery website concept, moving between the home page, exhibitions and archive",
+  }),
+
+  ...under("/smaller-projects/45-degrees", {
+    "1.jpg": "45 Degrees poster: street signs and warnings about Haifa’s slopes in neon colours on brown",
+    "2.jpg": "45 Degrees poster: a snakes-and-ladders board where the ladders are Haifa’s steep streets",
+    "3.jpg": "45 Degrees sketchbook cover, front and back, with a stepped arrow climbing and falling on neon yellow",
+    "4.jpg": "45 Degrees map of Haifa in blue with the steepest streets marked in orange",
+  }),
+  ...under("/smaller-projects/playlists", {
+    "1.jpg": "Playlist cover: a house exploding on a hill at night, “Not in my house u don’t”",
+    "2.jpg": "Playlist cover: “Israeli Harif” in mixed colourful letters around a red chilli",
+    "3.jpg": "Playlist cover: 3D objects spelling “vibe”, among them a martini glass, a cassette, a record and sunglasses",
+    "4.jpg": "Playlist cover: “Am I emo yet?” scratched in black over pink",
+    "5.jpg": "Playlist cover: “What a weird party”, small drawings of dice, chairs, a sleeping animal and a broken disco ball",
+    "6.jpg": "Playlist cover: isometric white clocks on purple, “Nothing good happens after 02:00 AM”",
+    "7.jpg": "Playlist cover: “Pure nostalgia shit. You’re welcome.” in pixel type over a blown-up blue and green screen",
+  }),
+  ...under("/smaller-projects/platypus-sparrow", {
+    "1.jpg": "Bar poster asking “Quiet or loud?” in Hebrew: a cocktail in black and white above a halftone crowd in colour",
+    "2.jpg": "Bar poster with a halftone cocktail glass under layers of red, purple and yellow",
+    "3.jpg": "Bar poster asking “Ice or a salt rim?” in Hebrew: a hand holding a tall drink under layered colour prints",
+    "4.jpg": "Bar poster asking “Fizzy or smooth?” in Hebrew: a hand pouring a drink above halftone bottles and cacti",
+    "5.jpg": "Bar poster asking “Poufs or bar stools?” in Hebrew: a drink with an orange slice under overprinted stools",
+  }),
+  ...under("/smaller-projects/beyond-the-uniform", {
+    "1.jpg": "PTSD study campaign: army trousers beside a colourful knitted scarf, under a Hebrew headline",
+    "2.jpg": "PTSD study campaign: an army duffel bag beside blue sandals, under a Hebrew headline",
+    "3.jpg": "PTSD study campaign: black army boots beside a surfboard, under a Hebrew headline",
+  }),
+  "/smaller-projects/kalpi/1.jpg": "Kalpi: a white ballot box on blue, that fills with flowers as ballots are added",
+  ...under("/smaller-projects/korea", {
+    "1.jpg": "Neon signs in a dark street in Korea",
+    "2.jpg": "Red wooden pavilion with a painted, tiled roof among trees in Korea",
+    "3.jpg": "Close-up of a hanbok, cream brocade tied over a dark red skirt",
+    "4.jpg": "Traditional Korean roof rising above pine trees and a lawn",
+    "5.jpg": "Courtyard of a traditional Korean building seen through the shade of trees",
+    "6.jpg": "Broad green leaves in low sunlight",
+    "7.jpg": "Tiled Korean roofs seen from above through a row of pines",
+    "8.jpg": "Large Buddhist statue behind trees in Korea, in black and white",
+  }),
+  "/smaller-projects/daisy/1.jpg": "Daisy bakery punch card, front and back: food illustrations on lilac, and rows of circles to punch",
+  ...under("/smaller-projects/haifa-plants", {
+    "1.png": "Six geometric potted plants in blue, built from shapes in the University of Haifa logo",
+    "2.jpg": "Tote bag with the blue potted plants and Hebrew lettering, lying in the grass",
+  }),
+  ...under("/smaller-projects/haifa-flowers", {
+    "1.jpg": "Red poster of a yellow-flowered branch with its Hebrew name in large letters",
+    "2.jpg": "April calendar page with a pink flower on yellow above a blue month grid in Hebrew",
+  }),
+  "/smaller-projects/magnolia/1.jpg": "Magnolia poster: two coral magnolias with dark green leaves over a dictionary entry in Hebrew",
+  "/smaller-projects/life-is-trash/1.jpg": "Life Is Trash poster: a burning wheelie bin in black, white and pink under a Hebrew headline",
+  "/smaller-projects/lunar-eclipse/1.jpg": "Lunar Eclipse poster: a glowing copper moon crossed by thin orbit lines on black",
+  ...under("/smaller-projects/montenegro", {
+    "1.jpg": "A turquoise bay in Montenegro with a town and mountain on the far shore",
+    "2.jpg": "A pigeon flying past the stone arches of an old building in Montenegro",
+    "3.jpg": "Old wooden stumps standing in dark green water",
+    "4.jpg": "The coast of Montenegro from above, under heavy cloud",
+    "5.jpg": "The sea from inside a cave in Montenegro, with a bird crossing the opening",
+  }),
+  "/smaller-projects/halloween-night/1.jpg": "Halloween Night animated poster: an iridescent grinning pumpkin on black under a Hebrew title",
+  "/smaller-projects/rosh-hashana/1.jpg": "Rosh Hashana greeting: halftone apples and other small motifs drifting on cream",
+  "/smaller-projects/happy-hanukkah/1.jpg": "Hanukkah postcard: a blue pixel menorah over an oversized, not very polite greeting in outlined letters",
+  "/smaller-projects/menorah/1.jpg": "Hanukkah 2026 poster: a thin gold menorah with its construction circles left in, on dark brown",
+  "/smaller-projects/dragon-wing/1.jpg": "Dragon Wing poster: a wing drawn as one thin white outline on red",
+
+  ...under("/tools/covers", {
+    "inbetween.jpg": "The inbetween landing page: “You’ve got the frames. How should they move?” on a design grid",
+    "chomp.png": "Pixel-art treasure chest eating MOV, PDF, PNG and WAV files under the name Chomp",
+    "sharpen-points.jpg": "Sharpen Points: a rounded flower and a circle turned into a sharp star and a diamond on orange",
+    "book-spread-books.jpg": "Spread Mockup in white serif type on purple, between black silhouettes of books",
+    "art-downloader.jpg": "Art Downloader: a ready citation for an engraving by Schongauer beside its museum record",
+  }),
+};

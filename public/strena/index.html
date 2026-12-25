@@ -929,10 +929,12 @@ $("thermo").innerHTML=`<div class="lab">${[["Line","meridians"],["Outline","the 
 $("contrast").innerHTML=[["N",3],["P",4],["C",2]].map(([k,i])=>`<div>${["soft","mid","strong"].map((s,j)=>{const p=PALS[k][i],m=.45*(1-j/2);return`<div><i style="height:16px;background:${MIX(p.out,p.c,m)}"></i><i style="height:32px;background:${MIX(p.body,p.c,m)}"></i><i style="height:48px;margin-bottom:8px;background:${p.c}"></i>${k} · ${s}</div>`}).join('')}</div>`).join('');
 
 // ---------- start: the maker, or a card someone sent ----------
+// the title the page is served with; the build writes it (scripts/standalone.mts)
+const TITLE=document.title;
 // Make, Gallery and Research are three pages; the header moves to the one on screen
 function page(n){const b=document.body;if(b.dataset.page!==n||!$(n).contains($("top"))){b.dataset.page=n;$(n).prepend($("top"))}
   for(const a of document.querySelectorAll("#top nav a")){if(a.hash==="#"+n)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")}
-  document.title=n==="make"?"Strena":"Strena · "+n[0].toUpperCase()+n.slice(1);scrollTo({top:0,behavior:"instant"})}
+  document.title=n==="make"?TITLE:"Strena · "+n[0].toUpperCase()+n.slice(1);scrollTo({top:0,behavior:"instant"})}
 function route(first){const g=location.hash.startsWith("#g-")?dec(location.hash.slice(3)):null,was=gift;gift=g;
   document.body.classList.toggle("gift",!!g);$("gift").hidden=!g;$(g?"g-globe":"stick").append(card);
   if(g){scrollTo(0,0);render(false)}

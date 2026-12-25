@@ -1,18 +1,18 @@
 import type { MetadataRoute } from "next";
-import { PROJECTS } from "@/content/projects";
-import { SITE_URL } from "@/lib/meta";
-import { CONTACT_HREF, SECTIONS } from "@/lib/sections";
+import { absolute, indexablePages } from "@/lib/seo";
 import { HOME_OPEN } from "@/lib/site";
 
 export const dynamic = "force-static";
 
+/**
+ * Every page worth finding, the hosted tools and project sites included. There is no
+ * lastmod: the build has no honest date to give, and a made-up one is worse than none.
+ */
 export default function sitemap(): MetadataRoute.Sitemap {
   // empty while the homepage is closed; flipping HOME_OPEN lists everything
   if (!HOME_OPEN) return [];
-  const paths = [
-    ...SECTIONS.map((s) => (s.href === "/" ? "/" : `${s.href}/`)),
-    `${CONTACT_HREF}/`,
-    ...PROJECTS.map((p) => `/projects/${p.slug}/`),
-  ];
-  return paths.map((path) => ({ url: `${SITE_URL}${path}` }));
+  return indexablePages().map(({ page, images }) => ({
+    url: absolute(page.path),
+    ...(images.length && { images: images.map(absolute) }),
+  }));
 }

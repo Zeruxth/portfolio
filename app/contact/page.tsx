@@ -1,16 +1,14 @@
 import ContactForm from "@/components/ContactForm";
-import { pageMeta } from "@/lib/meta";
+import { JsonLd, pageMeta } from "@/lib/meta";
+import { contactGraph, sitePage } from "@/lib/seo";
 
-export const metadata = pageMeta(
-  "Contact",
-  "Have a project, a job or some cool shit in mind? Tell me about it.",
-  "/contact/",
-);
+export const metadata = pageMeta(sitePage("/contact/"));
 
 export default function Contact() {
   return (
     <>
       <h1 className="sr-only">Contact</h1>
+      <JsonLd data={contactGraph()} />
       <ContactForm />
     </>
   );

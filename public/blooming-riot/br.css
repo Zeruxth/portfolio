@@ -618,3 +618,6 @@ main > section:not(.hero) { width: calc(var(--u) * 1920); margin-inline: auto; }
   .product .product-info { clip-path: none; }
   .product .product-info > * { opacity: 1; transform: none; }
 }
+
+/* the headline is drawn (svg/isnt-made.svg, svg/to-last.svg); this is the same words as text */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

@@ -1,15 +1,17 @@
 import SmallGrid from "@/components/SmallGrid";
 import { SMALL_PROJECTS } from "@/content/small-projects";
-import { pageMeta } from "@/lib/meta";
-import { BY_KEY } from "@/lib/sections";
+import { smallWithMedia } from "@/lib/media";
+import { JsonLd, pageMeta } from "@/lib/meta";
+import { sitePage, smallProjectsGraph } from "@/lib/seo";
 
-export const metadata = pageMeta("Smaller projects", BY_KEY.smaller.explainer!, "/smaller-projects/");
+export const metadata = pageMeta(sitePage("/smaller-projects/"));
 
 export default function SmallerProjects() {
   return (
     <>
       <h1 className="sr-only">Smaller projects</h1>
-      <SmallGrid projects={SMALL_PROJECTS} />
+      <JsonLd data={smallProjectsGraph()} />
+      <SmallGrid projects={SMALL_PROJECTS.map(smallWithMedia)} />
     </>
   );
 }
