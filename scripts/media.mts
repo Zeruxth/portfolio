@@ -9,7 +9,7 @@
  *
  * Only what is new or changed is made again.
  */
-import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import sharp from "sharp";
 import { PROJECTS } from "../content/projects.ts";
@@ -22,6 +22,9 @@ const PUBLIC = join(import.meta.dirname, "../public");
 const WIDTHS = [480, 800, 1200, 1600];
 
 const sources = new Set<string>(["/about/me.jpg"]);
+/** the drawings in We Are Screwed: small on the page, so they get smaller copies, and stay as they are at full size */
+const DRAWINGS = "/halach-illustrations";
+const drawings = readdirSync(join(PUBLIC, DRAWINGS)).map((f) => `${DRAWINGS}/${f}`);
 for (const p of PROJECTS) {
   sources.add(p.image);
   for (const m of [...p.study.intro, ...p.study.chapters.flatMap((c) => c.rows)].flat()) {
@@ -56,6 +59,20 @@ async function copies(src: string) {
   }
 }
 
+async function drawing(src: string) {
+  const from = join(PUBLIC, src);
+  const { width, height } = await sharp(from).metadata();
+  const widths = [0.35, 0.6].map((part) => Math.round(width * part));
+  manifest[src] = [width, height, widths];
+  for (const w of widths) {
+    const to = join(PUBLIC, "media", src.replace(/\.\w+$/, `-${w}.webp`));
+    if (fresh(from, to)) continue;
+    mkdirSync(dirname(to), { recursive: true });
+    await sharp(from).resize({ width: w }).webp({ quality: 88, smartSubsample: true }).toFile(to);
+    made++;
+  }
+}
+
 async function card(path: string, src: string, ground?: string) {
   const from = join(PUBLIC, src);
   const to = join(PUBLIC, cardFile(path));
@@ -73,6 +90,7 @@ async function card(path: string, src: string, ground?: string) {
 
 const jobs = [
   ...[...sources].map((src) => () => copies(src)),
+  ...drawings.map((src) => () => drawing(src)),
   ...[...allCards()].filter(([, c]) => c !== SITE_CARD).map(([path, c]) => () => card(path, c.src, c.ground)),
 ];
 const started = Date.now();
@@ -83,4 +101,4 @@ await Promise.all(
 );
 mkdirSync(join(PUBLIC, "media"), { recursive: true });
 writeFileSync(join(PUBLIC, "media/manifest.json"), JSON.stringify(manifest));
-console.log(`media: ${sources.size} pictures, ${made} files made in ${((Date.now() - started) / 1000).toFixed(1)}s`);
+console.log(`media: ${sources.size + drawings.length} pictures, ${made} files made in ${((Date.now() - started) / 1000).toFixed(1)}s`);

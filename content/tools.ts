@@ -7,8 +7,6 @@ import type { Picture } from "./projects";
  *
  * `image` is a path under /public, 16:10; null falls back to placeholder art.
  * The covers are rendered from exports/tools-covers.
- *
- * TODO(aki): years are PLACEHOLDER.
  */
 export interface ToolAction {
   label: string;

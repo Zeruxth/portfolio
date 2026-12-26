@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import type { Picture } from "@/content/projects";
 import s from "./HalachIllustrations.module.css";
 
 /**
@@ -101,12 +102,27 @@ function layout(k: number) {
   return x;
 }
 
-export default function HalachIllustrations() {
+/** a tile is a row of its own, 809:424, beside 478px of sidebar and gaps, or as wide as a phone */
+const sizesFor = (w: number) => {
+  const share = (w * 424) / 809;
+  return `(max-width: 1100px) ${(share * 100).toFixed(1)}vw, calc(${share.toFixed(3)} * (100vw - 478px))`;
+};
+
+/** the box the page scrolls in, if it isn't the page itself */
+function scrollerOf(el: HTMLElement) {
+  let box = el.parentElement;
+  while (box && !/auto|scroll/.test(getComputedStyle(box).overflowY)) box = box.parentElement;
+  return box === document.body || box === document.documentElement ? null : box;
+}
+
+export default function HalachIllustrations({ art = {} }: { art?: Record<string, Picture> }) {
   const ref = useRef<HTMLDivElement>(null);
   // opens on 173, the piece in the middle of the Figma frame
   const [k, setK] = useState(FIRST);
   const [prev, setPrev] = useState(FIRST);
   const [visible, setVisible] = useState(false);
+  // the drawings load once the tile is coming up, and only those about to show
+  const [near, setNear] = useState(false);
 
   // only run while on screen
   useEffect(() => {
@@ -114,7 +130,19 @@ export default function HalachIllustrations() {
     if (!el) return;
     const io = new IntersectionObserver(([e]) => setVisible(e.isIntersecting));
     io.observe(el);
-    return () => io.disconnect();
+    const ahead = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        setNear(true);
+        ahead.disconnect();
+      },
+      { root: scrollerOf(el), rootMargin: "1200px 0px" },
+    );
+    ahead.observe(el);
+    return () => {
+      io.disconnect();
+      ahead.disconnect();
+    };
   }, []);
 
   // coming into view, the middle piece is already at rest, so the first move
@@ -143,11 +171,16 @@ export default function HalachIllustrations() {
         const d = offset(i, k);
         // a piece that wraps from one end of the row to the other jumps, unseen, rather than sliding across
         const jumped = Math.abs(d - offset(i, prev)) > 1;
+        const src = `/halach-illustrations/${page}.webp`;
+        // five to each side are on show, and one more is on its way
+        const wanted = near && Math.abs(d) <= 6;
         return (
           <img
             key={page}
             className={s.piece}
-            src={`${BASE}/halach-illustrations/${page}.webp`}
+            srcSet={wanted ? art[src]?.srcSet : undefined}
+            sizes={sizesFor(w)}
+            src={wanted ? BASE + src : undefined}
             alt=""
             draggable={false}
             data-on={i === k || undefined}

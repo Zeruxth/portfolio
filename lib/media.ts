@@ -34,6 +34,17 @@ export function picture(src: string): Picture {
   return { src, w, h, srcSet: widths.map((width) => `${copy(src, width)} ${width}w`).join(", ") };
 }
 
+/** the We Are Screwed drawings, whose largest copy is the original itself */
+const drawings = () =>
+  Object.fromEntries(
+    Object.keys(manifest)
+      .filter((src) => src.startsWith("/halach-illustrations/"))
+      .map((src) => {
+        const found = picture(src);
+        return [src, { ...found, srcSet: `${found.srcSet}, ${BASE}${src} ${found.w}w` }];
+      }),
+  );
+
 /** a video's still can't choose between sizes, so it gets the full-size copy */
 function poster(src: string) {
   const widths = manifest[src]?.[2];
@@ -42,7 +53,7 @@ function poster(src: string) {
 
 export function withMedia(project: Project): Project {
   const fill = (m: Media): Media => {
-    if (m.kind === "live") return m;
+    if (m.kind === "live") return m.piece === "halach-illustrations" ? { ...m, art: drawings() } : m;
     const alt = altFor(project, m);
     if (m.kind === "video") return { ...m, alt, poster: m.poster && poster(m.poster) };
     return { ...m, alt, ...(m.src && { picture: picture(m.src) }) };

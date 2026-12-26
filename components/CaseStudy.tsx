@@ -91,7 +91,7 @@ function Tile({ media, subject, across, first }: { media: Media; subject: string
         {media.piece === "zoo-labels" && <ZooLabels inset={media.frame} />}
         {media.piece === "zoo-logo" && <ZooLogo scale={0.8} />}
         {media.piece === "zoo-syrups" && <ZooSyrups />}
-        {media.piece === "halach-illustrations" && <HalachIllustrations />}
+        {media.piece === "halach-illustrations" && <HalachIllustrations art={media.art} />}
         {media.piece === "halach-book" && <HalachBook />}
         {media.piece === "festival-bracelets" && <FestivalBracelets />}
         {media.piece === "polyflora-film" && <PolyfloraFilm />}
