@@ -4,6 +4,9 @@
  * own. It moves in bursts with stops between them: a burst takes the whole thing
  * towards all letters, a mix, or nearly all pictures, then everything holds still.
  *
+ * It arrives from the floor: every pixel shoots up as one long stretched streak,
+ * the top ones first, and then its lower edge snaps up after it into place.
+ *
  * Like lib/kinetic.ts: React owns the box, this owns what is in it.
  */
 
@@ -16,6 +19,11 @@ const STOPS = [0, 0.45, 0.85, 0.4];
 const HOLD = [1.5, 2.6] as const;
 const BURST = [1.4, 2.4] as const;
 const SWAP = 0.34;
+/** seconds, on arrival: a streak's way up, how far its lower edge trails, and the spread of the starts */
+const RISE = 0.5;
+const TRAIL = 0.24;
+const BY_HEIGHT = 0.55;
+const BY_CHANCE = 0.4;
 /** how many pixels that had no need to change do anyway, per burst */
 const STRAY = 0.14;
 /** a pixel's share of its line, against its neighbours' */
@@ -96,6 +104,8 @@ interface Pixel {
   ground: number;
   /** seconds into the burst at which it swaps, and what to; null when it stays */
   due: { at: number; picture: boolean } | null;
+  /** when it leaves the floor, in seconds */
+  start: number;
   swap: { face: HTMLElement; k: number; dx: number; dy: number } | null;
 }
 
@@ -188,6 +198,23 @@ export function mountPixels(box: HTMLElement, pictures: string[]): () => void {
     }
   }
 
+  const out = (k: number) => 1 - Math.pow(1 - Math.min(1, Math.max(0, k)), 4);
+
+  /** the arrival: draws each pixel between the floor and its place; true once all are in */
+  function rise(): boolean {
+    let done = true;
+    for (const p of pixels) {
+      const t = clock - p.start;
+      const top = 1 + (p.y - 1) * out(t / RISE);
+      const bottom = 1 + (p.y + p.h - 1) * out((t - TRAIL) / RISE);
+      p.el.style.visibility = t > 0 ? "" : "hidden";
+      p.el.style.top = `${top * 100}%`;
+      p.el.style.height = `calc(${(bottom - top) * 100}% + 0.6px)`;
+      if (t < RISE + TRAIL) done = false;
+    }
+    return done;
+  }
+
   function build() {
     const next = box.clientWidth < NARROW ? "narrow" : "wide";
     if (next === shape) return; // it is all in percentages, so any other resize takes care of itself
@@ -202,7 +229,7 @@ export function mountPixels(box: HTMLElement, pictures: string[]): () => void {
         el.style.cssText = `position:absolute;overflow:hidden;left:${(col / cols) * 100}%;width:calc(${100 / cols}% + 0.6px)`;
         box.appendChild(el);
         const weight = pick(WEIGHTS);
-        return { el, col, y: 0, h: 0, weight, goal: weight, picture: false, ground: -1, due: null, swap: null };
+        return { el, col, y: 0, h: 0, weight, goal: weight, picture: false, ground: -1, due: null, start: 0, swap: null };
       });
       pixels.push(...own);
       return { from, to, pixels: own };
@@ -216,9 +243,16 @@ export function mountPixels(box: HTMLElement, pictures: string[]): () => void {
     stop = 0;
     phase = "hold";
     left = range(HOLD);
+    if (still || arrived) return;
+    // only the first time: a resize that redraws the digits doesn't replay it
+    phase = "rise";
+    clock = 0;
+    for (const p of pixels) p.start = p.y * BY_HEIGHT + Math.random() * BY_CHANCE;
+    rise();
   }
 
-  let phase: "hold" | "burst" = "hold";
+  let arrived = false;
+  let phase: "rise" | "hold" | "burst" = "hold";
   let left = 0, clock = 0, length = 0, stop = 0;
 
   /** picks which pixels swap, and when, to bring the pictures to the next stop's share */
@@ -240,6 +274,16 @@ export function mountPixels(box: HTMLElement, pictures: string[]): () => void {
   }
 
   function step(dt: number) {
+    if (phase === "rise") {
+      clock += dt;
+      if (rise()) {
+        arrived = true;
+        lay();
+        phase = "hold";
+        left = range(HOLD);
+      }
+      return;
+    }
     if (phase === "hold") {
       left -= dt;
       if (left <= 0) startBurst();

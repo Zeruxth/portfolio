@@ -77,14 +77,20 @@ export default function Menu() {
 
           <Link
             className={s.contact}
-            href={CONTACT_HREF}
+            href={notFound ? "/" : CONTACT_HREF}
             data-arrow-host={onContact ? undefined : true}
             data-active={onContact}
             aria-current={onContact ? "page" : undefined}
           >
-            <p>
-              Have a project, a job or some cool shit in mind? <em>Let’s talk</em>
-            </p>
+            {notFound ? (
+              <p>
+                Took a wrong turn? It happens. <em>Go home</em>
+              </p>
+            ) : (
+              <p>
+                Have a project, a job or some cool shit in mind? <em>Let’s talk</em>
+              </p>
+            )}
             {!onContact && <ArrowCell />}
           </Link>
         </div>
