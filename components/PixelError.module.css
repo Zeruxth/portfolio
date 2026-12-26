@@ -1,0 +1,14 @@
+.area {
+  flex: 1 1 auto;
+  min-height: 0;
+  padding: 16px;
+  display: flex;
+}
+
+/* the box the three digits stretch to fill */
+.digits { position: relative; flex: 1 1 auto; min-width: 0; }
+
+/* the page scrolls here, so the digits need a height of their own to stretch to */
+@media (max-width: 1100px) {
+  .area { min-height: 540px; }
+}

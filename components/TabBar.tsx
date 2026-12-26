@@ -2,8 +2,7 @@
 
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { tabForPath, useTabs } from "@/lib/tabs";
+import { useTabs } from "@/lib/tabs";
 import { Close } from "./icons";
 import PandaLogo from "./PandaLogo";
 import s from "./TabBar.module.css";
@@ -72,11 +71,10 @@ function Name({ text }: { text: string }) {
 
 export default function TabBar() {
   const { tabs, close } = useTabs();
-  const pathname = usePathname();
   // Only the logo goes inert, and only on home: there is genuinely nothing to
   // do there. A section tab always has an actionable close button, so it keeps
   // its hover even while you are on that page.
-  const atHome = tabForPath(pathname) === null;
+  const atHome = tabs.length === 0;
 
   return (
     <div className={s.bar}>
@@ -101,7 +99,13 @@ export default function TabBar() {
           style={{ zIndex: tabs.length - i }}
         >
           <div className={s.inner}>
-            <Link href={tab.href} className={s.label} aria-label={tab.label}>
+            <Link
+              href={tab.href}
+              className={s.label}
+              aria-label={tab.label}
+              // the 404's own tab has no page to fetch ahead
+              prefetch={tab.href === "#" ? false : undefined}
+            >
               <Name text={tab.label} />
             </Link>
             <button

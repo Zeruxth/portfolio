@@ -4,6 +4,7 @@ import { createContext, useCallback, useContext, useMemo, type ReactNode } from 
 import { usePathname, useRouter } from "next/navigation";
 import { PROJECTS } from "@/content/projects";
 import { SECTIONS, formPageFor } from "./sections";
+import { useNotFound } from "./use-not-found";
 
 export interface Tab {
   id: string;
@@ -42,6 +43,9 @@ export function tabForPath(pathname: string): Tab | null {
   return tabsForPath(pathname).at(-1) ?? null;
 }
 
+/** the 404 is a tab like any other, so closing it is the way home */
+const NOT_FOUND_TABS: Tab[] = [{ id: "404", label: "404", href: "#" }];
+
 interface TabsState {
   tabs: Tab[];
   close: (id: string) => void;
@@ -56,10 +60,11 @@ const Ctx = createContext<TabsState>({ tabs: [], close: () => {} });
 export function TabsProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const currentId = tabForPath(pathname)?.id ?? null;
+  const notFound = useNotFound();
+  const currentId = notFound ? "404" : (tabForPath(pathname)?.id ?? null);
   // rebuilt only when the route changes, so the bar's keys stay put
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const tabs = useMemo(() => tabsForPath(pathname), [currentId]);
+  const tabs = useMemo(() => (notFound ? NOT_FOUND_TABS : tabsForPath(pathname)), [currentId]);
 
   const close = useCallback(
     (id: string) => {
