@@ -14,7 +14,7 @@ import { GROUNDS, INK } from "./palette";
 
 const LETTERS = "404NOTFOUND404AKYM".split("");
 /** how much of the 404 is pictures at each stop; never all, so its colours keep it readable */
-const STOPS = [0, 0.45, 0.85, 0.4];
+const STOPS = [0, 0.55, 0.85, 0.5];
 /** seconds: a stop, a burst, one pixel's swap */
 const HOLD = [1.5, 2.6] as const;
 const BURST = [1.4, 2.4] as const;
@@ -100,6 +100,8 @@ interface Pixel {
   weight: number;
   goal: number;
   picture: boolean;
+  /** the picture it shows, or "" */
+  src: string;
   /** its ground's index, -1 under a picture */
   ground: number;
   /** seconds into the burst at which it swaps, and what to; null when it stays */
@@ -125,11 +127,26 @@ export function mountPixels(box: HTMLElement, pictures: string[]): () => void {
     img.src = src;
     return img.decode().then(() => { ready.push(src); }, () => {});
   });
-  let deck: string[] = [];
-  const deal = () => {
-    if (!deck.length) deck = shuffled(ready);
-    return deck.pop()!;
-  };
+  const project = (src: string) => src.slice(0, src.lastIndexOf("/"));
+  /**
+   * The picture for a pixel: never one already showing close by, not even from the
+   * same project if that can be helped, and otherwise the one showing least.
+   */
+  function deal(p: Pixel): string {
+    const shown = pixels.filter((q) => q !== p && q.src);
+    // wider than touching: pixels slide along their lines as they stretch
+    const near = shown.filter(
+      (q) => Math.abs(q.col - p.col) < 2.6 && q.y < p.y + p.h + 0.14 && p.y < q.y + q.h + 0.14,
+    );
+    const pictures = new Set(near.map((q) => q.src));
+    const projects = new Set(near.map((q) => project(q.src)));
+    const apart = ready.filter((src) => !pictures.has(src));
+    const fresh = apart.filter((src) => !projects.has(project(src)));
+    const from = shuffled(fresh.length ? fresh : apart.length ? apart : ready);
+    const uses = (src: string) => shown.filter((q) => q.src === src).length;
+    // it was here a moment ago, so it comes last
+    return from.reduce((best, src) => (uses(src) + +(src === p.src) < uses(best) + +(best === p.src) ? src : best));
+  }
 
   function letterFace(p: Pixel): HTMLElement {
     // never the ground of a pixel it touches
@@ -139,6 +156,7 @@ export function mountPixels(box: HTMLElement, pictures: string[]): () => void {
         .map((q) => q.ground),
     );
     const free = GROUNDS.map((_, i) => i).filter((i) => !near.has(i));
+    p.src = "";
     p.ground = free.length ? pick(free) : rnd(GROUNDS.length);
 
     const letter = pick(LETTERS);
@@ -171,7 +189,8 @@ export function mountPixels(box: HTMLElement, pictures: string[]): () => void {
     p.ground = -1;
     const zoom = 1 + Math.random() * 1.1;
     const img = document.createElement("img");
-    img.src = deal();
+    p.src = deal(p);
+    img.src = p.src;
     img.alt = "";
     img.style.cssText =
       `position:absolute;object-fit:cover;width:${zoom * 100}%;height:${zoom * 100}%;` +
@@ -229,7 +248,7 @@ export function mountPixels(box: HTMLElement, pictures: string[]): () => void {
         el.style.cssText = `position:absolute;overflow:hidden;left:${(col / cols) * 100}%;width:calc(${100 / cols}% + 0.6px)`;
         box.appendChild(el);
         const weight = pick(WEIGHTS);
-        return { el, col, y: 0, h: 0, weight, goal: weight, picture: false, ground: -1, due: null, start: 0, swap: null };
+        return { el, col, y: 0, h: 0, weight, goal: weight, picture: false, src: "", ground: -1, due: null, start: 0, swap: null };
       });
       pixels.push(...own);
       return { from, to, pixels: own };
