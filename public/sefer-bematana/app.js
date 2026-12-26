@@ -85,19 +85,12 @@ steps.forEach(s=>{let g=s.querySelector('.pic svg');while([...g.children].filter
    const b=at(t,1.65,2.15,back);about(B,221,177,Math.max(0,b),-50*(1-b));
    const g=at(t,2.15,2.45,out),w=t-2.35;about(G,267,315,1,w>0?26*Math.exp(-2.6*w)*Math.sin(w*9):0,0,-90*(1-g));G.style.opacity=at(t,2.15,2.3);
    const l=at(t,2.8,3.05,x=>x*x);about(P,363,133,1.7-.7*l,-14*(1-l));P.style.opacity=at(t,2.8,2.92)})}}
-// each card builds itself in place: the patterned frame runs round, then the panel and its number pop in
-if(!calm())steps.forEach((s,i)=>{s.classList.add('pre');let done=0;seen(s,()=>{if(done++)return;const d=innerWidth>1020?i*220:0;setTimeout(()=>{s.classList.replace('pre','in');
- const o={fill:'backwards',easing:'cubic-bezier(.3,.7,.35,1)'};
- s.querySelector('.t').animate([{transform:'scale(.72)',opacity:0},{transform:'scale(1.035)',opacity:1,offset:.6},{transform:'none'}],{...o,duration:460,delay:600});
- s.querySelector('b').animate([{transform:'translateY(34px) rotate(14deg)',opacity:0},{transform:'translateY(-9px) rotate(-5deg)',opacity:1,offset:.6},{transform:'none'}],{...o,duration:480,delay:820});
- setTimeout(()=>s.classList.remove('in'),1400)},d)},0,'0px 0px -28% 0px')});
-
 const slides=[['song','הספר שלכם יכול להגיע גם עם <em>שיר</em>',`${chipPlay}השיר של נועה · 3:12${wave}`,'יוצרים ספר עם שיר'],['hard','הספר שלכם יכול להגיע גם <em>בכריכה קשה</em>','50–80 עמודים','יוצרים ספר'],['trailer','הספר שלכם יכול להגיע גם עם <em>טריילר</em>',`${chipPlay}טריילר לדוגמה · 0:44`,'יוצרים ספר עם טריילר']];
 const track=$('track');
 track.innerHTML=slides.map(([k,h,c,b])=>`<div class="slide"><div class="wrap card"><div class="ill i-${k}" aria-hidden="true">${ART.strip[k]}</div><h2>${h}</h2><div class="row"><a class="btn" href="#price">${b}${arrow}</a><span class="chip">${c}</span></div><span class="seal org new"><i>חדש</i></span></div></div>`).join('');
 // the book sits in the same centred spot on every slide
 const slideEls=[...track.children],place=()=>slideEls.forEach(s=>{const il=s.querySelector('.ill'),sv=il.firstElementChild,bk=sv.querySelector('[data-l="hardcover-book"]')||sv.querySelector('g'),b=bk.getBBox();
- const cd=s.firstElementChild,W=innerWidth,wide=W>1020,k=wide?(W>1240?1:.84):W>680?.8:.64,cx=wide?(W>1240?268:225):cd.clientWidth/2+34*k,cy=wide?cd.clientHeight/2:cd.clientHeight-60-b.height*k/2;
+ const cd=s.firstElementChild,W=innerWidth,wide=W>1020,k=wide?(W>1240?1:.84):W>680?.8:.64,solo=il.classList.contains('i-hard'),cx=wide?(solo?65+b.width*k/2:W>1240?268:225):cd.clientWidth/2+(solo?0:34*k),cy=wide?cd.clientHeight/2:cd.clientHeight-60-b.height*k/2;
  const m=bk.getCTM?bk.getBoundingClientRect():0;il.style.transform='none';il.style.left=il.style.top='0';const o=il.getBoundingClientRect(),r=bk.getBoundingClientRect();
  il.style.transform=`translate(${cx-(r.left-o.left+r.width/2)*k}px,${cy-(r.top-o.top+r.height/2)*k}px) scale(${k})`});
 $('dots').innerHTML=slides.map((s,i)=>`<button aria-label="שקופית ${i+1}" aria-current="${!i}"><i></i></button>`).join('');
@@ -156,6 +149,8 @@ seen(ct,()=>{if(ran++||calm())return;const t0=performance.now(),f=t=>{const p=Ma
   d.slots.forEach(([a,b,k])=>{const e=document.createElement('div');e.className='slot';e.style.cssText=`left:${a}px;width:${b-a}px`;cut.append(e);S.push({el:e,w:b-a+16,h:250,k})})};
  row($('sTop'),SHELF.top,0);row($('sBot'),SHELF.bot,1);
  [['sL',280,'savta',129,364],['sR',230,'airport',116,294]].forEach(([id,w,k,c,h])=>{const el=$(id);el.innerHTML='<div class="stage"><div class="slot"></div></div>';const e=el.querySelector('.slot');e.style.cssText=`left:${c-w/2-120}px;width:240px;height:${h}px`;S.push({el:e,w:w-14,h:h-8,k,z:1})});
+ // on wide screens the middle shelf carries on past the frames, out to the edges
+ [['l','record',5],['r','freddy',2]].forEach(([d,k,n])=>{const el=document.createElement('div');el.className='out '+d;el.setAttribute('aria-hidden','true');el.innerHTML=`<div class="slot"></div><div class="side">${side(n)}</div>`;$('sL').parentNode.append(el);S.push({el:el.firstChild,w:142,h:250,k})});
  const fit=()=>{for(const [id,h] of [['sTop',250],['sBot',270]])$(id).firstChild.style.setProperty('--s',$(id).clientHeight/h);for(const [id,w] of [['sL',280],['sR',230]])$(id).firstChild.style.setProperty('--s',$(id).clientWidth/w)};
  fit();addEventListener('resize',fit);
  S.forEach(s=>{s.o=draw(s,s.k);s.t=performance.now()-Math.random()*4000;s.past=[]});

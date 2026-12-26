@@ -59,6 +59,8 @@ h1,h2,h3{font-family:var(--h);font-weight:400;text-wrap:balance}h2{font-size:var
 .say{z-index:1;display:flex;flex-direction:column;align-items:center;text-align:center;gap:16px;position:relative;padding-inline:20px}
 .say h1{font-size:var(--d2);line-height:.91}.say p{font-size:var(--bl1);line-height:1.3}.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:16px 32px;margin-top:4px}
 .fr{position:absolute;bottom:0}.fr.l{left:max(0px,calc(50% - 720px));width:clamp(150px,19.4vw,280px);aspect-ratio:280/364}.fr.r{right:max(0px,calc(50% - 720px));width:clamp(120px,16vw,230px);aspect-ratio:230/294}
+.out{display:none;position:absolute;bottom:0;width:max(0px,calc(50% - 720px));height:300px;direction:ltr;--g:26px}.out.l{left:0}.out.r{right:0}.out .slot{display:none;width:142px}.out.l :is(.slot,.side){right:var(--g);left:auto}.out.r :is(.slot,.side){left:var(--g);right:auto}.out.l .side{transform:scaleX(-1)}
+@media(min-width:1500px){.out{display:block}}@media(min-width:1840px){.out .slot{display:block}.out .side{margin-inline:166px}}
 /* proof */
 .proof{background:var(--esp);color:var(--bl);text-align:center;padding:29px 0}.proof .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
 .proof b{display:flex;align-items:center;justify-content:center;gap:14px;font:400 var(--num)/1 var(--h);color:var(--or)}.proof .star{width:.56em;height:.55em}#count{font-variant-numeric:tabular-nums}.proof span{display:block;margin-top:7px}.proof span.link{display:inline-flex;color:var(--bl);font-size:22px;margin-top:5px}.proof span.link .ar{color:var(--or)}.proof a:hover .link{color:var(--or);background-image:repeating-linear-gradient(90deg,currentColor 0 6px,transparent 6px 10px)}.proof a:hover .ar{animation:nudge .7s ease-in-out}
@@ -137,7 +139,7 @@ h1,h2,h3{font-family:var(--h);font-weight:400;text-wrap:balance}h2{font-size:var
 .pc{transform-box:fill-box;transform-origin:50% 60%;transform:translateY(46px) scale(.5) rotate(var(--r));opacity:0}.step.open .pc{transform:none;opacity:1;transition:transform .5s cubic-bezier(.3,1.5,.5,1) calc(.12s + var(--i)*.08s),opacity .18s calc(.12s + var(--i)*.08s)}
 .step.s1.open [data-l="Group 1"]>*{transform-box:fill-box;animation:bob 1.8s 1s ease-in-out infinite}@keyframes bob{50%{transform:translateY(-8px)}}
 .s3 .pic .pc{transform:none;opacity:1;transition:none}
-@property --sw{syntax:'<angle>';inherits:false;initial-value:360deg}.step.pre{opacity:0}.step.in{-webkit-mask:conic-gradient(from 45deg,#0000 calc(360deg - var(--sw)),#000 0);mask:conic-gradient(from 45deg,#0000 calc(360deg - var(--sw)),#000 0);animation:sweep .62s cubic-bezier(.45,.1,.5,1) both}.step.in::before{content:'';position:absolute;inset:22px;border-radius:7px;background:var(--wh2,#fffbf5)}@keyframes sweep{from{--sw:0deg}to{--sw:360deg}}
+
 /* strip */
 .strip{position:relative;background:conic-gradient(var(--ap) 25%,var(--bl) 0 50%,var(--ap) 0 75%,var(--bl) 0) 50% 0/66px 66px repeat round}
 .track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}.track::-webkit-scrollbar{display:none}
