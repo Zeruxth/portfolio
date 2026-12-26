@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { useIsomorphicLayoutEffect } from "@/lib/use-isomorphic-layout-effect";
-import { LONGEST_WORD, MONO_ADVANCE, PREFIX, type Section } from "@/lib/sections";
+import { LONGEST_WORD, MONO_ADVANCE, PREFIX } from "@/lib/sections";
 import s from "./Band.module.css";
 
 /** the rule never gets shorter than this, which is what fixes the type size */
@@ -13,7 +13,23 @@ const LINE = 0.72;
 /** the band gets this much of the panel before height, not width, caps the size */
 const BAND_SHARE = 0.3;
 
-export default function Band({ section }: { section: Section }) {
+/** a word cross-fades to the next while the rule animates its length */
+function useFaded(word: string) {
+  const [shown, setShown] = useState(word);
+  const [fade, setFade] = useState(false);
+  useEffect(() => {
+    if (shown === word) return;
+    setFade(true);
+    const t = setTimeout(() => {
+      setShown(word);
+      setFade(false);
+    }, 110);
+    return () => clearTimeout(t);
+  }, [word, shown]);
+  return { shown, fade };
+}
+
+export default function Band({ prefix = PREFIX, word }: { prefix?: string; word: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const probe = useRef<HTMLSpanElement>(null);
   const [fs, setFs] = useState<number | null>(null);
@@ -69,18 +85,8 @@ export default function Band({ section }: { section: Section }) {
     void document.fonts?.ready.then(read);
   }, [fs]);
 
-  // the word cross-fades while the rule animates its length
-  const [shown, setShown] = useState(section.word);
-  const [fade, setFade] = useState(false);
-  useEffect(() => {
-    if (shown === section.word) return;
-    setFade(true);
-    const t = setTimeout(() => {
-      setShown(section.word);
-      setFade(false);
-    }, 110);
-    return () => clearTimeout(t);
-  }, [section.word, shown]);
+  const first = useFaded(prefix);
+  const second = useFaded(word);
 
   // the entrance: on arrival, or once the send wipe has opened onto the page
   const [enter, setEnter] = useState<"wait" | "go">("wait");
@@ -110,15 +116,17 @@ export default function Band({ section }: { section: Section }) {
         } as React.CSSProperties
       }
     >
-      <span ref={probe} className={s.word} style={{ width: widthOf(PREFIX.length) }}>
-        <span className={s.glyphs}>{PREFIX}</span>
+      <span ref={probe} className={s.word} style={{ width: widthOf(prefix.length) }}>
+        <span className={s.glyphs} data-fade={first.fade}>
+          {first.shown}
+        </span>
       </span>
 
       <span className={s.rule} />
 
-      <span className={s.word} style={{ width: widthOf(section.word.length) }}>
-        <span className={s.glyphs} data-fade={fade}>
-          {shown}
+      <span className={s.word} style={{ width: widthOf(word.length) }}>
+        <span className={s.glyphs} data-fade={second.fade}>
+          {second.shown}
         </span>
       </span>
     </div>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { CONTACT_HREF, SECTIONS, formPageFor, isContactPath, sectionForPath } from "@/lib/sections";
+import { useNotFound } from "@/lib/use-not-found";
 import { useSectionHover } from "@/lib/section-hover";
 import { ArrowCell } from "./ArrowCell";
 import { Close } from "./icons";
@@ -13,8 +14,9 @@ export default function Menu() {
   const pathname = usePathname();
   const { setHovered } = useSectionHover();
   const onContact = isContactPath(pathname);
-  // on a form page no section row is yours; on the contact page the contact row is
-  const activeKey = formPageFor(pathname) ? null : sectionForPath(pathname).key;
+  const notFound = useNotFound();
+  // on a form page or the 404 no section row is yours; on the contact page the contact row is
+  const activeKey = notFound || formPageFor(pathname) ? null : sectionForPath(pathname).key;
 
   // Below the desktop layout the rail folds into one MENU row. It starts shut
   // on every page, home included, and arriving on a new page shuts it again.
