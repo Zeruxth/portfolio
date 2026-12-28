@@ -9,6 +9,7 @@ const wave=`<svg class="wv" viewBox="0 0 93 28" fill="currentColor" aria-hidden=
 
 const ring='<svg class="ring" aria-hidden="true"><rect/><rect/></svg>',root=document.documentElement;
 const vidOf=n=>`<video src="${A}v/${n}.mp4" poster="${A}v/${n}.webp" muted loop playsinline preload="metadata"></video>`;
+const phone=matchMedia('(max-width:680px)');
 const calm=()=>matchMedia('(prefers-reduced-motion:reduce)').matches||root.classList.contains('a-still');
 const seen=(el,on,off,m='0px')=>new IntersectionObserver(es=>es.forEach(e=>e.isIntersecting?on():off&&off()),{rootMargin:m}).observe(el);
 // every customer video plays by itself, silently, only while it is on screen
@@ -36,16 +37,26 @@ $('covers').innerHTML=CV.slice(0,6).map(c=>`<li><div class="w">${cover(c)}</div>
   await nw.animate([{transform:'translateY(112%)'},{transform:'translateY(-18px) rotate(-3deg)',offset:.55},{transform:'translateY(3px) rotate(1.5deg) scale(1.02,.98)',offset:.8},{transform:'none'}],{duration:760,delay:260,easing:'cubic-bezier(.3,.7,.35,1)',fill:'backwards'}).finished;
   old.remove();busy=0};
  seen($('covers'),()=>vis=1,()=>vis=0);
- setInterval(()=>{if(!vis||document.hidden||calm())return;let i=order[n++%6];if(ws[i].matches(':hover'))i=order[n++%6];swap(i)},2800)}
+ setInterval(()=>{if(!vis||document.hidden||calm())return;let i=order[n++%6];for(let k=0;k<6&&(!ws[i].offsetParent||ws[i].matches(':hover'));k++)i=order[n++%6];swap(i)},2800)}
 
 $('occ').innerHTML=[['yomhuledet','יום הולדת','כל הסיפורים, השטויות והרגעים שהצטברו עם השנים. הפעם, במקום ברכה, ספר שלם.'],['haverim','בין חברים','הבדיחות שאף אחד אחר לא מבין, הטיולים והסיפורים שתמיד חוזרים אליהם.'],['nisuin','יום נישואין','מהפגישה הראשונה ועד לדברים הקטנים שרק אתם מכירים. כל מה שהופך אתכם לאתם.'],['yeladim','לילדים','עולם שלם של הרפתקאות, שבו הילד שלכם הוא הגיבור הראשי.'],['hatuna','חתונה','לפני שמתחילים פרק חדש, אפשר להיזכר בכל מה שהוביל אליו.'],['mishpaha','למשפחה','הסיפורים שגדלנו עליהם, האנשים שאנחנו אוהבים והזיכרונות שנרצה להעביר הלאה.'],['mehva','מחווה רומנטית','לכל זוג יש סיפור אהבה משלו. עכשיו אפשר גם לדפדף בו.'],['stam','סתם כי בא לכם','לפעמים מספיק לחשוב על מישהו ולרצות לעשות לו קצת טוב.']]
  .map(([i,t,p])=>`<li><a href="#price">${ring}<span class="il"><img src="${A}occ_${i}.svg" alt="">${ART.occ[i]}</span><div><h3>${t}</h3><p>${p}</p></div></a></li>`).join('');
 
+// phone: no hover, so a different occasion lights up every few seconds
+{const as=[...document.querySelectorAll('#occ a')];let i=-1,vis=0,hold=0;const lit=n=>{i=n;as.forEach((a,k)=>a.classList.toggle('on',k===n))};
+ as.forEach((a,n)=>a.addEventListener('click',e=>{if(phone.matches){e.preventDefault();hold=Date.now()+9000;lit(n)}}));
+ const arm=()=>lit(phone.matches?0:-1);arm();phone.addEventListener('change',arm);
+ seen($('occ'),()=>vis=1,()=>vis=0);setInterval(()=>{if(phone.matches&&vis&&!document.hidden&&!calm()&&Date.now()>hold){let n;do n=Math.random()*as.length|0;while(n===i);lit(n)}},3400)}
+
 $('steps').innerHTML=[['01','הכל מתחיל בסיפור שלכם','ספרו לנו על האדם שעבורו נוצר הספר, שתפו אותנו בזיכרונות, בפרטים קטנים ובתמונות שהופכים אותו למי שהוא.',145],['02','יוצרים את הספר שלכם יחד','אנחנו הופכים את הפרטים שלכם לספר שלם, עם עלילה, איורים וכריכה אישית. תוכלו לקרוא ולהתרשם ממנו לפני התשלום.',0],['03','מדפיסים, אורזים ושולחים','אנחנו מדפיסים את הספר באיכות גבוהה ושולחים אותו עד פתח הדלת, מוכן להעניק למישהו שאוהבים.',112]]
  .map(([n,t,p,y],i)=>`<button class="step s${i+1}" aria-pressed="false">${i?'':'<svg class="chk" aria-hidden="true"></svg>'}<span class="t"><b>${n}</b><strong>${t}</strong><span>${p}</span></span><span class="a"></span><span class="pic"><span style="top:${[145,0,124][i]}px">${ART.step[i]}</span></span></button>`).join('');
 const steps=[...document.querySelectorAll('.step')],hov=matchMedia('(hover:hover)').matches;
-const acts=new Map,open=s=>steps.forEach(x=>{const o=x===s;if(o!==x.classList.contains('open'))acts.get(x)?.(o);x.classList.toggle('open',o);x.setAttribute('aria-pressed',o)});
-steps.forEach(s=>{if(hov){s.onpointerenter=()=>open(s);s.onfocus=()=>s.matches(':focus-visible')&&open(s);s.onblur=()=>open()}else s.onclick=()=>open(s.classList.contains('open')?null:s)});
+const acts=new Map,setStep=(x,o)=>{if(!phone.matches&&o!==x.classList.contains('open'))acts.get(x)?.(o);x.classList.toggle('open',o);x.setAttribute('aria-pressed',o)},open=s=>phone.matches||steps.forEach(x=>setStep(x,x===s));
+// phone: all three cards show their text. The one that reaches the middle of the screen swaps to its picture, and swaps back when the next one does
+{const box=$('steps');let on=-1,tap=null;const show=n=>{on=n;steps.forEach((s,i)=>setStep(s,i===n))},pick=()=>{if(!phone.matches)return;if(tap!==null){if(Math.abs(scrollY-tap)<90)return;tap=null}const r=box.getBoundingClientRect(),p=(innerHeight*.5-r.top)/r.height*3-.2,q=p>on+.5?p-.06:p+.06,n=Math.min(2,Math.max(-1,Math.floor(q)));if(n!==on)show(n)};
+ steps.forEach((s,i)=>s.addEventListener('click',()=>{if(phone.matches){tap=scrollY;show(on===i?-1:i)}}));
+ addEventListener('scroll',pick,{passive:true});addEventListener('resize',pick);phone.addEventListener('change',()=>{show(-1);pick()});setTimeout(pick)}
+steps.forEach(s=>{if(hov){s.onpointerenter=()=>open(s);s.onfocus=()=>s.matches(':focus-visible')&&open(s);s.onblur=()=>open()}else s.onclick=()=>phone.matches||open(s.classList.contains('open')?null:s)});
 if(hov)$('steps').onpointerleave=()=>open();
 steps.forEach(s=>{let g=s.querySelector('.pic svg');while([...g.children].filter(c=>c.tagName!=='defs').length<2)g=g.querySelector(':scope>g');
  const base=document.createElementNS('http://www.w3.org/2000/svg','g'),lead=[];for(const c of [...g.children]){if(c.tagName==='g'||c.tagName==='defs')break;lead.push(c)}
@@ -143,6 +154,8 @@ seen(ct,()=>{if(ran++||calm())return;const t0=performance.now(),f=t=>{const p=Ma
  const one=(p,k)=>p.v?`<div class="pf" style="transform:rotate(${p.rot}deg);--f:${(p.w/248).toFixed(3)}">${vidOf(p.v)}</div>`:p.sway?`<img class="po" src="${F+p.f}" alt="" style="--y:${p.sway*100}%"><img class="pl" src="${F+p.f}" alt="" style="--y:${p.sway*100}%">`:`<img src="${F+p.f}" alt=""${p.r?` style="border-radius:${p.r}px"`:''}>`;
  const draw=(s,k)=>{const d=document.createElement('div'),z=s.z?Math.min(O[k].t==='video'?1.25:1.6,s.w/W(k),s.h/HT(k)):s.q?Math.min(1,s.w/W(k),s.h/HT(k)):1;d.className='ob';d.style.cssText=`width:${W(k)}px;height:${HT(k)}px;transform:translateX(-50%) scale(${z});transform-origin:50% 100%`;
   d.innerHTML=O[k].p.map(p=>`<div style="left:${p.x}px;bottom:${p.b}px;width:${p.w}px;height:${p.h}px"><div>${one(p)}</div></div>`).join('');s.el.append(d);watch(d);return d};
+ // phone: two shelves only, laid out for a narrow screen, with a customer video on each
+ if(phone.matches){SHELF.top={fix:[{f:'4734.svg',x:323,b:0,w:39,h:218},{f:'4679.svg',x:1063,b:0,w:41,h:207}],slots:[[370,560,'husband'],[580,690,'flower'],[715,850,'sp1'],[872,1048,'perek']]};SHELF.bot={fix:[{f:'4741.svg',x:333,b:0,w:44,h:230},{f:'4745.svg',x:381,b:0,w:39,h:196}],slots:[[440,612,'tafrit'],[632,756,'record'],[776,966,'sis'],[984,1110,'sp5']]}}
  const S=[],spr=p=>`<div class="sp${p.f==='4808.svg'?' edge':''}" style="left:${p.x}px;bottom:${p.b}px;width:${p.w}px;height:${p.h}px"><img src="${F+p.f}" alt=""></div>`;
  const side=o=>{let x=0,h='',i=o;while(x<860){const [f,w,hh]=SHELF.spines[i%11];h+=`<div class="sp" style="left:${x}px;bottom:0;width:${w}px;height:${hh}px"><img src="${F+f}.svg" alt=""></div>`;x+=w+(i%4===3?34:3);i+=o%2?5:3}return h};
  const row=(el,d,n)=>{el.innerHTML=`<div class="stage"><div class="cut">${d.fix.map(spr).join('')}${n?'<div class="sp edge" style="left:1410px;bottom:0;width:129px;height:175px;transform:rotate(-3deg)"><img src="assets/cover-karibim.webp" alt="" style="border-radius:8px"></div>':''}</div><div class="side a">${side(n)}</div><div class="side b">${side(n+3)}</div></div>`;const cut=el.querySelector('.cut');
@@ -176,7 +189,7 @@ seen(ct,()=>{if(ran++||calm())return;const t0=performance.now(),f=t=>{const p=Ma
   await Promise.all([Promise.all(outs).then(()=>old.remove()),...ins]);s.t=performance.now();s.busy=0;return 1};
  const dwell={cover:8000,video:14000};let vis=1;
  seen(document.querySelector('.hero'),()=>vis=1,()=>vis=0);
- setInterval(()=>{const n=performance.now();if(!vis||document.hidden||calm()||n-last<3000)return;const c=S.filter(s=>!s.busy&&n-s.t>(dwell[O[s.k].t]||5000)&&!s.el.matches(':hover')&&Math.abs(s.el.getBoundingClientRect().left+s.el.offsetWidth/2-innerWidth/2)<innerWidth/2);c.sort((a,b)=>a.t-b.t);for(const s of [...c.slice(0,4).sort(()=>Math.random()-.5),...c.slice(4)])if(Object.keys(O).some(k=>ok(s,k))){swap(s);break}},700);
+ setInterval(()=>{const n=performance.now();if(!vis||document.hidden||calm()||n-last<3000)return;const c=S.filter(s=>!s.busy&&s.el.offsetParent&&n-s.t>(dwell[O[s.k].t]||5000)&&!s.el.matches(':hover')&&Math.abs(s.el.getBoundingClientRect().left+s.el.offsetWidth/2-innerWidth/2)<innerWidth/2);c.sort((a,b)=>a.t-b.t);for(const s of [...c.slice(0,4).sort(()=>Math.random()-.5),...c.slice(4)])if(Object.keys(O).some(k=>ok(s,k))){swap(s);break}},700);
  if(hov)S.forEach(s=>s.el.onpointerenter=()=>!calm()&&performance.now()-s.t>1200&&swap(s));
  window.heroShelf=S}
 
@@ -211,6 +224,9 @@ seen(ct,()=>{if(ran++||calm())return;const t0=performance.now(),f=t=>{const p=Ma
  const ready=c=>{if(over(c))return false;const v=box.querySelectorAll('.tl'),vid=[0,1,2].map(s=>v[c*3+s].querySelector('video')).find(Boolean);return age[c]>=need[cur[c]][c]&&(!vid||vid.ended||age[c]>22)};
  setInterval(()=>{if(!vis||busy||document.hidden||calm())return;rest+=.25;age.forEach((_,c)=>age[c]+=.25);if(rest<2.5)return;
   const c=[0,1,2,3].filter(ready).sort((a,b)=>(age[b]-need[cur[b]][b])-(age[a]-need[cur[a]][a]))[0];if(c!==undefined)swap(c)},250)}
+
+// phone: the floating buttons step aside while reading down and come back on the way up
+{let y=scrollY;const k=document.querySelector('.stick');addEventListener('scroll',()=>{const d=scrollY-y;if(Math.abs(d)<8)return;y=scrollY;k.classList.toggle('off',phone.matches&&d>0&&y>300)},{passive:true})}
 
 // Midrag badge
 {const RV=[['סאלי ו','אני ממליצה עליהם חד משמעית, היה מהמם.'],['עדי ת','לדעתי זו אחלה מתנה, אני גם שלחתי לחברות שלי. האיכות ממש טובה.'],['ולריה נ','האתר היה נוח לעבודה, הזמנתי ספר לבן הזוג שלי והוא ממש התרגש.']],p=$('mpop'),b=$('mb');let i=0,t;
