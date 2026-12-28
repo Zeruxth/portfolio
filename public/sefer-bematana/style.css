@@ -258,9 +258,9 @@ p{text-wrap:pretty}.say p,.how>p{text-wrap:balance}
 .step .t{inset:12px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:8px 14px;align-items:center;align-content:center;transition:opacity .3s .12s}.step.open .t{transition:opacity .2s}
 .step b{font-size:50px}.step strong{margin:0;font-size:26px;line-height:1}.step .t>span{grid-column:1/-1;font-size:16px;line-height:22px}
 .step .a,.step.open .a{inset:12px;border-radius:163px 163px 10px 10px;transform:none;transition:opacity .35s}
-.step .pic,.step.open .pic{top:0;height:250px;transform:translate(-50%,var(--py)) scale(.54);transition:opacity .15s}.step.open .pic{transition:opacity .35s .15s}
+.step .pic,.step.open .pic{top:0;height:250px;transform:translate(-50%,var(--py)) scale(var(--k));transition:opacity .15s}.step.open .pic{transition:opacity .35s .15s}
 .step .pic .pc,.step.open .pic .pc{transform:none;opacity:1;transition:none}.step.s1.open [data-l="Group 1"]>*{animation:none}
-.s1{--py:-46px}.s2{--py:-60px}.s3{--py:-44px}
+.s1{--k:.732;--py:-109px}.s2{--k:.65;--py:-95px}.s3{--k:.56;--py:-53px}
 .slide{padding:40px 0}.card{padding:26px 20px 316px;gap:18px}.dots{bottom:50px}
 .rev .head{margin-bottom:20px;gap:14px}.rev h2{margin-bottom:10px}.tags{height:124px;margin-bottom:-6px}
 .mhead{gap:20px;margin-bottom:16px}.mhead .t p{line-height:1.5;margin:12px 0}
@@ -276,4 +276,4 @@ footer{padding:36px 0 92px}.ft{margin-bottom:28px}
 .stick .wapp{transition:transform .25s}.mbadge{bottom:66px;transition:transform .25s}.mb span{display:none}.mb b{font-size:15px;padding:6px 8px 4px}.mb em{font-size:22px}
 .acc{bottom:14px}.accm{bottom:14px}.stick.off .wapp{transform:translateY(90px)}.stick.off .mbadge:not(:has(.mpop:not([hidden]))){transform:translateX(-150%)}
 }
-@media(max-width:350px){.logo{font-size:22px}.top{gap:8px;padding-inline:14px}.top .btn{padding:0 12px;font-size:18px}.step strong{font-size:23px}.step b{font-size:42px}.step,.step.open{height:206px}.step.open{height:250px}.step.open .pic{transform:translate(-50%,calc(var(--py) + 28px)) scale(.45)}.ck h3{font-size:22px}.ck .seal{left:16px;width:88px;height:88px;font-size:20px}.pack>svg{--w:138px}.clip{font-size:14px;gap:6px;padding-inline-start:8px}}
+@media(max-width:350px){.logo{font-size:22px}.top{gap:8px;padding-inline:14px}.top .btn{padding:0 12px;font-size:18px}.step strong{font-size:23px}.step b{font-size:42px}.step,.step.open{height:206px}.step.open{height:250px}.step.open .pic{transform:translate(-50%,calc(var(--py)*.8 + 25px)) scale(calc(var(--k)*.8))}.ck h3{font-size:22px}.ck .seal{left:16px;width:88px;height:88px;font-size:20px}.pack>svg{--w:138px}.clip{font-size:14px;gap:6px;padding-inline-start:8px}}
